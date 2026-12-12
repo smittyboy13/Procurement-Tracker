@@ -3,16 +3,27 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { apiRequest, errorMessage } from "@/lib/client-api";
-import { todayIso } from "@/lib/money";
+import { formatMoney, round2, todayIso } from "@/lib/money";
+
+type DraftLine = { key: number; description: string; quantity: string; unitPrice: string };
+
+let nextKey = 1;
+const blankLine = (): DraftLine => ({ key: nextKey++, description: "", quantity: "1", unitPrice: "" });
 
 export function NewCardPurchaseForm({ projectId }: { projectId: string }) {
   const router = useRouter();
   const [description, setDescription] = useState("");
   const [vendor, setVendor] = useState("");
-  const [amount, setAmount] = useState("");
   const [purchasedAt, setPurchasedAt] = useState(todayIso());
+  const [lines, setLines] = useState<DraftLine[]>(() => [blankLine()]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const total = round2(lines.reduce((s, l) => s + (Number(l.quantity) || 0) * (Number(l.unitPrice) || 0), 0));
+
+  function updateLine(key: number, patch: Partial<DraftLine>) {
+    setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -22,12 +33,16 @@ export function NewCardPurchaseForm({ projectId }: { projectId: string }) {
       await apiRequest("POST", `/api/projects/${projectId}/card-purchases`, {
         description,
         vendor,
-        amount: Number(amount),
         purchasedAt,
+        lines: lines.map((l) => ({
+          description: l.description,
+          quantity: Number(l.quantity),
+          unitPrice: Number(l.unitPrice) || 0,
+        })),
       });
       setDescription("");
       setVendor("");
-      setAmount("");
+      setLines([blankLine()]);
       router.refresh();
     } catch (e) {
       setError(errorMessage(e));
@@ -39,25 +54,71 @@ export function NewCardPurchaseForm({ projectId }: { projectId: string }) {
   return (
     <form className="card form-card" onSubmit={onSubmit}>
       <h2>Card purchase</h2>
-      <p className="muted small-text">Items bought on a card (no PO). Counted as placed and received.</p>
+      <p className="muted small-text">
+        Items bought on a card (no PO). Add line quantities; receive them when the goods arrive.
+      </p>
       <label>
-        Description
+        Purchase label
         <input value={description} onChange={(e) => setDescription(e.target.value)} required />
       </label>
-      <div className="grid-3">
+      <div className="grid-2">
         <label>
           Vendor
           <input value={vendor} onChange={(e) => setVendor(e.target.value)} />
         </label>
         <label>
-          Amount ($)
-          <input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
-        </label>
-        <label>
-          Date
+          Charge date
           <input type="date" value={purchasedAt} onChange={(e) => setPurchasedAt(e.target.value)} required />
         </label>
       </div>
+
+      <fieldset className="lines">
+        <legend>Line items</legend>
+        {lines.map((line, index) => (
+          <div className="line-row" key={line.key}>
+            <input
+              aria-label={`Line ${index + 1} description`}
+              placeholder="Description"
+              value={line.description}
+              onChange={(e) => updateLine(line.key, { description: e.target.value })}
+              required
+            />
+            <input
+              aria-label={`Line ${index + 1} quantity`}
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Qty"
+              value={line.quantity}
+              onChange={(e) => updateLine(line.key, { quantity: e.target.value })}
+              required
+            />
+            <input
+              aria-label={`Line ${index + 1} unit price`}
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Unit $"
+              value={line.unitPrice}
+              onChange={(e) => updateLine(line.key, { unitPrice: e.target.value })}
+              required
+            />
+            {lines.length > 1 ? (
+              <button type="button" className="button secondary small" onClick={() => setLines((p) => p.filter((l) => l.key !== line.key))}>
+                Remove
+              </button>
+            ) : null}
+          </div>
+        ))}
+        <button type="button" className="button secondary small" onClick={() => setLines((p) => [...p, blankLine()])}>
+          Add line
+        </button>
+      </fieldset>
+
+      <p className="preview" aria-live="polite">
+        Total: <strong>{formatMoney(total)}</strong>
+      </p>
+
       {error ? <p className="error">{error}</p> : null}
       <div className="form-actions">
         <button type="submit" className="button" disabled={busy}>

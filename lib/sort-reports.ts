@@ -1,3 +1,4 @@
+import { cardTotal } from "./card-math";
 import { poTotal } from "./po-math";
 import { poStatus } from "./receipt-open";
 import type { CardPurchase, PurchaseOrder } from "./types";
@@ -52,9 +53,13 @@ export function sortCardPurchases(purchases: CardPurchase[], key: CardSortKey): 
         (a, b) => (a.vendor || "").localeCompare(b.vendor || "") || b.purchasedAt.localeCompare(a.purchasedAt),
       );
     case "amount-desc":
-      return copy.sort((a, b) => b.amount - a.amount || b.purchasedAt.localeCompare(a.purchasedAt));
+      return copy.sort(
+        (a, b) => cardTotal(b) - cardTotal(a) || b.purchasedAt.localeCompare(a.purchasedAt),
+      );
     case "amount-asc":
-      return copy.sort((a, b) => a.amount - b.amount || a.purchasedAt.localeCompare(b.purchasedAt));
+      return copy.sort(
+        (a, b) => cardTotal(a) - cardTotal(b) || a.purchasedAt.localeCompare(b.purchasedAt),
+      );
     default:
       return copy;
   }

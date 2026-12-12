@@ -1,0 +1,20 @@
+import { round2 } from "./money";
+import type { CardPurchase } from "./types";
+
+export function cardSubtotal(card: Pick<CardPurchase, "lines">): number {
+  return round2(card.lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0));
+}
+
+export function cardTotal(card: Pick<CardPurchase, "lines">): number {
+  return cardSubtotal(card);
+}
+
+export function receivedQtyForCardLine(card: Pick<CardPurchase, "receipts">, lineId: string): number {
+  return round2(card.receipts.filter((r) => r.lineId === lineId).reduce((sum, r) => sum + r.quantity, 0));
+}
+
+export function cardReceivedValue(card: CardPurchase): number {
+  return round2(
+    card.lines.reduce((sum, l) => sum + Math.min(l.quantity, receivedQtyForCardLine(card, l.id)) * l.unitPrice, 0),
+  );
+}

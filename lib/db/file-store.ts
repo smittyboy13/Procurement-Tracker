@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { round2, todayIso } from "../money";
+import { receivedQtyForCardLine } from "../card-math";
 import { receivedQtyForLine } from "../po-math";
 import type { PurchaseOrder } from "../types";
 import {
   normalizeCardPurchase,
+  normalizeCardReceipt,
   normalizeLaborEntry,
   normalizePo,
   normalizeProject,
@@ -224,17 +226,60 @@ export const fileStore: Store = {
   createCardPurchase: (projectId, input) =>
     mutate((d) => {
       if (!d.projects.some((p) => p.id === projectId)) throw new StoreError("Project not found", 404);
+      const lines = input.lines.map((l) => ({ id: randomUUID(), ...l }));
+      const amount = round2(lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0));
       const raw: Raw = {
         id: randomUUID(),
         projectId,
         description: input.description,
         vendor: input.vendor,
-        amount: input.amount,
+        amount,
+        lines,
+        receipts: [],
         purchasedAt: input.purchasedAt || todayIso(),
         createdAt: new Date().toISOString(),
       };
       d.cardPurchases.push(raw);
       return normalizeCardPurchase(raw);
+    }),
+
+  createCardReceipt: (projectId, input) =>
+    mutate((d) => {
+      const raw = d.cardPurchases.find((c) => c.id === input.cardId && c.projectId === projectId);
+      if (!raw) throw new StoreError("Card purchase not found", 404);
+      const card = normalizeCardPurchase(raw);
+      const line = card.lines.find((l) => l.id === input.lineId);
+      if (!line) throw new StoreError("Line not found on card purchase", 404);
+      const remaining = round2(line.quantity - receivedQtyForCardLine(card, line.id));
+      if (input.quantity > remaining + 1e-6) {
+        throw new StoreError(`Only ${remaining} left to receive on this line`, 409);
+      }
+      const receipt: Raw = {
+        id: randomUUID(),
+        cardId: card.id,
+        lineId: line.id,
+        quantity: input.quantity,
+        receivedAt: input.receivedAt || todayIso(),
+        note: input.note,
+        createdAt: new Date().toISOString(),
+      };
+      const receipts = Array.isArray(raw.receipts) ? (raw.receipts as Raw[]) : [];
+      receipts.push(receipt);
+      raw.receipts = receipts;
+      return normalizeCardReceipt(receipt);
+    }),
+
+  deleteCardReceipt: (projectId, cardId, receiptId) =>
+    mutate((d) => {
+      const raw = d.cardPurchases.find((c) => c.id === cardId && c.projectId === projectId);
+      if (!raw) return false;
+      const receipts = Array.isArray(raw.receipts) ? (raw.receipts as Raw[]) : [];
+      const next = receipts.filter((r) => r.id !== receiptId);
+      if (next.length < receipts.length) {
+        raw.receipts = next;
+        return true;
+      }
+      return false;
     }),
 
   deleteCardPurchase: (projectId, id) =>

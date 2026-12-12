@@ -52,8 +52,16 @@ export const newReceiptSchema = z.object({
 export const newCardPurchaseSchema = z.object({
   description: z.string().trim().min(1, "Description is required").max(500),
   vendor: z.string().trim().max(200).optional().default(""),
-  amount: z.coerce.number().finite().positive("Amount must be greater than 0"),
   purchasedAt: optionalDate,
+  lines: z.array(poLineSchema).min(1, "Add at least one line").max(100),
+});
+
+export const newCardReceiptSchema = z.object({
+  cardId: z.string().min(1, "Choose a card purchase"),
+  lineId: z.string().min(1, "Choose a line"),
+  quantity: z.coerce.number().finite().positive("Quantity must be greater than 0"),
+  receivedAt: optionalDate,
+  note: z.string().trim().max(500).optional().default(""),
 });
 
 export const newLaborEntrySchema = z.object({
