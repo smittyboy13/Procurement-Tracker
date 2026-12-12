@@ -75,6 +75,7 @@ export function normalizePo(raw: Record<string, unknown>): PurchaseOrder {
     id: str(raw.id),
     projectId: str(raw.projectId ?? raw.project_id),
     poNumber: str(raw.poNumber ?? raw.po_number),
+    description: str(raw.description),
     vendor: str(raw.vendor),
     orderedAt: isoDate(raw.orderedAt ?? raw.ordered_at),
     notes: str(raw.notes),

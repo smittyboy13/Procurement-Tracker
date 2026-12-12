@@ -32,6 +32,7 @@ export const poLineSchema = z.object({
 
 export const newPoSchema = z.object({
   poNumber: z.string().trim().min(1, "PO number is required").max(100),
+  description: z.string().trim().max(300).optional().default(""),
   vendor: z.string().trim().min(1, "Vendor is required").max(200),
   orderedAt: optionalDate,
   notes: z.string().trim().max(2000).optional().default(""),

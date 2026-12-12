@@ -171,12 +171,13 @@ export const postgresStore: Store = {
       if (!project[0]) throw new StoreError("Project not found", 404);
       const poId = randomUUID();
       await q(
-        `insert into purchase_orders (id, project_id, po_number, vendor, ordered_at, notes, tax, shipping)
-         values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        `insert into purchase_orders (id, project_id, po_number, description, vendor, ordered_at, notes, tax, shipping)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
         [
           poId,
           projectId,
           input.poNumber,
+          input.description,
           input.vendor,
           input.orderedAt || todayIso(),
           input.notes,

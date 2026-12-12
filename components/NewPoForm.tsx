@@ -22,6 +22,7 @@ type Parsed = {
 export function NewPoForm({ projectId }: { projectId: string }) {
   const router = useRouter();
   const [poNumber, setPoNumber] = useState("");
+  const [description, setDescription] = useState("");
   const [vendor, setVendor] = useState("");
   const [orderedAt, setOrderedAt] = useState(todayIso());
   const [notes, setNotes] = useState("");
@@ -59,6 +60,9 @@ export function NewPoForm({ projectId }: { projectId: string }) {
       if (p.orderedAt && /^\d{4}-\d{2}-\d{2}$/.test(p.orderedAt)) setOrderedAt(p.orderedAt);
       if (p.tax) setTax(String(p.tax));
       if (p.shipping) setShipping(String(p.shipping));
+      if (p.lines?.[0]?.description) {
+        setDescription((prev) => prev || p.lines![0].description.slice(0, 300));
+      }
       if (p.lines && p.lines.length > 0) {
         setLines(
           p.lines.map((l) => ({
@@ -87,6 +91,7 @@ export function NewPoForm({ projectId }: { projectId: string }) {
     try {
       await apiRequest("POST", `/api/projects/${projectId}/purchase-orders`, {
         poNumber,
+        description,
         vendor,
         orderedAt,
         notes,
@@ -99,6 +104,7 @@ export function NewPoForm({ projectId }: { projectId: string }) {
         })),
       });
       setPoNumber("");
+      setDescription("");
       setVendor("");
       setNotes("");
       setTax("");
@@ -129,12 +135,22 @@ export function NewPoForm({ projectId }: { projectId: string }) {
           <input type="date" value={orderedAt} onChange={(e) => setOrderedAt(e.target.value)} required />
         </label>
       </div>
+      <label>
+        PO description
+        <input
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Short label for this order"
+          maxLength={300}
+        />
+        <span className="muted small-text">Shown beside the PO number in the list and when receiving items.</span>
+      </label>
 
       <label className="file-label">
         Attach PDF (optional)
         <input type="file" accept="application/pdf,.pdf" onChange={onPdf} disabled={parsing} />
         <span className="muted small-text">
-          {parsing ? "Reading PDF..." : "Fills the form from the PDF. Uses OpenAI when OPENAI_API_KEY is set."}
+          {parsing ? "Reading PDF..." : "Fills the form from the PDF. Uses AI parsing when configured in App Secrets."}
         </span>
       </label>
 
