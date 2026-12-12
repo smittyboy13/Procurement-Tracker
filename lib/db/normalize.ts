@@ -1,6 +1,8 @@
 import { round2 } from "../money";
+import { cardTotal } from "../card-math";
 import type {
   CardPurchase,
+  CardReceipt,
   LaborEntry,
   PoLine,
   Project,
@@ -87,16 +89,73 @@ export function normalizePo(raw: Record<string, unknown>): PurchaseOrder {
   };
 }
 
-export function normalizeCardPurchase(raw: Record<string, unknown>): CardPurchase {
+export function normalizeCardReceipt(raw: Record<string, unknown>): CardReceipt {
   return {
+    id: str(raw.id),
+    cardId: str(raw.cardId ?? raw.card_id),
+    lineId: str(raw.lineId ?? raw.line_id),
+    quantity: num(raw.quantity),
+    receivedAt: isoDate(raw.receivedAt ?? raw.received_at),
+    note: str(raw.note),
+    createdAt: isoTimestamp(raw.createdAt ?? raw.created_at),
+  };
+}
+
+function legacyCardLines(raw: Record<string, unknown>): PoLine[] {
+  if (Array.isArray(raw.lines) && raw.lines.length > 0) {
+    return (raw.lines as Record<string, unknown>[]).map(normalizeLine);
+  }
+  const header = str(raw.description);
+  const legacyAmount = num(raw.amount);
+  if (header || legacyAmount > 0) {
+    return [
+      {
+        id: `${str(raw.id)}-legacy-line`,
+        description: header || "Purchase",
+        quantity: 1,
+        unitPrice: legacyAmount,
+      },
+    ];
+  }
+  return [];
+}
+
+function legacyCardReceipts(raw: Record<string, unknown>, lines: PoLine[]): CardReceipt[] {
+  if (Array.isArray(raw.receipts)) {
+    return (raw.receipts as Record<string, unknown>[]).map(normalizeCardReceipt);
+  }
+  if (lines.length === 1 && lines[0].quantity > 0 && num(raw.amount) > 0) {
+    return [
+      {
+        id: `${str(raw.id)}-legacy-recv`,
+        cardId: str(raw.id),
+        lineId: lines[0].id,
+        quantity: lines[0].quantity,
+        receivedAt: isoDate(raw.purchasedAt ?? raw.purchased_at),
+        note: "",
+        createdAt: isoTimestamp(raw.createdAt ?? raw.created_at),
+      },
+    ];
+  }
+  return [];
+}
+
+export function normalizeCardPurchase(raw: Record<string, unknown>): CardPurchase {
+  const lines = legacyCardLines(raw);
+  const receipts = legacyCardReceipts(raw, lines);
+  const card: CardPurchase = {
     id: str(raw.id),
     projectId: str(raw.projectId ?? raw.project_id),
     description: str(raw.description),
     vendor: str(raw.vendor),
-    amount: num(raw.amount),
+    amount: 0,
+    lines,
+    receipts,
     purchasedAt: isoDate(raw.purchasedAt ?? raw.purchased_at),
     createdAt: isoTimestamp(raw.createdAt ?? raw.created_at),
   };
+  card.amount = cardTotal(card);
+  return card;
 }
 
 export function normalizeLaborEntry(raw: Record<string, unknown>): LaborEntry {

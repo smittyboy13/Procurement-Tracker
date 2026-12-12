@@ -1,7 +1,9 @@
 import type {
   CardPurchase,
+  CardReceipt,
   LaborEntry,
   NewCardPurchaseInput,
+  NewCardReceiptInput,
   NewLaborEntryInput,
   NewPoInput,
   NewProjectInput,
@@ -31,6 +33,9 @@ export interface Store {
   listCardPurchases(projectId: string): Promise<CardPurchase[]>;
   createCardPurchase(projectId: string, input: NewCardPurchaseInput): Promise<CardPurchase>;
   deleteCardPurchase(projectId: string, id: string): Promise<boolean>;
+
+  createCardReceipt(projectId: string, input: NewCardReceiptInput): Promise<CardReceipt>;
+  deleteCardReceipt(projectId: string, cardId: string, receiptId: string): Promise<boolean>;
 
   listLaborEntries(projectId: string): Promise<LaborEntry[]>;
   createLaborEntry(projectId: string, input: NewLaborEntryInput): Promise<LaborEntry>;

@@ -3,10 +3,12 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import pg from "pg";
 import { round2, todayIso } from "../money";
+import { receivedQtyForCardLine } from "../card-math";
 import { receivedQtyForLine } from "../po-math";
-import type { CardPurchase, LaborEntry, Project, PurchaseOrder, Receipt } from "../types";
+import type { CardPurchase, CardReceipt, LaborEntry, Project, PurchaseOrder, Receipt } from "../types";
 import {
   normalizeCardPurchase,
+  normalizeCardReceipt,
   normalizeLaborEntry,
   normalizePo,
   normalizeProject,
@@ -111,18 +113,33 @@ async function loadPos(whereSql: string, params: unknown[]): Promise<PurchaseOrd
   );
 }
 
+async function loadCards(whereSql: string, params: unknown[]): Promise<CardPurchase[]> {
+  const cards = await q(
+    `select * from card_purchases ${whereSql} order by purchased_at desc, created_at desc`,
+    params,
+  );
+  if (cards.length === 0) return [];
+  const ids = cards.map((c) => c.id);
+  const [lines, receipts] = await Promise.all([
+    q("select * from card_purchase_lines where card_id = any($1) order by position, id", [ids]),
+    q("select * from card_receipts where card_id = any($1) order by received_at, created_at", [ids]),
+  ]);
+  return cards.map((card) =>
+    normalizeCardPurchase({
+      ...card,
+      lines: lines.filter((l) => l.card_id === card.id),
+      receipts: receipts.filter((r) => r.card_id === card.id),
+    }),
+  );
+}
+
 async function summaryFor(project: Project) {
   const [pos, cards, labor] = await Promise.all([
     loadPos("where project_id = $1", [project.id]),
-    q("select * from card_purchases where project_id = $1", [project.id]),
+    loadCards("where project_id = $1", [project.id]),
     q("select * from labor_entries where project_id = $1", [project.id]),
   ]);
-  return buildProjectSummary(
-    project,
-    pos,
-    cards.map(normalizeCardPurchase),
-    labor.map(normalizeLaborEntry),
-  );
+  return buildProjectSummary(project, pos, cards, labor.map(normalizeLaborEntry));
 }
 
 export const postgresStore: Store = {
@@ -242,28 +259,82 @@ export const postgresStore: Store = {
     ).length > 0;
   },
 
-  async listCardPurchases(projectId): Promise<CardPurchase[]> {
-    return (
-      await q("select * from card_purchases where project_id = $1 order by purchased_at desc, created_at desc", [
-        projectId,
-      ])
-    ).map(normalizeCardPurchase);
-  },
+  listCardPurchases: (projectId) => loadCards("where project_id = $1", [projectId]),
 
   async createCardPurchase(projectId, input) {
-    const project = await q("select id from projects where id = $1", [projectId]);
-    if (!project[0]) throw new StoreError("Project not found", 404);
-    const rows = await q(
-      `insert into card_purchases (id, project_id, description, vendor, amount, purchased_at)
-       values ($1, $2, $3, $4, $5, $6) returning *`,
-      [randomUUID(), projectId, input.description, input.vendor, input.amount, input.purchasedAt || todayIso()],
-    );
-    return normalizeCardPurchase(rows[0]);
+    const cardId = await transaction(async (db) => {
+      const project = await q("select id from projects where id = $1", [projectId], db);
+      if (!project[0]) throw new StoreError("Project not found", 404);
+      const id = randomUUID();
+      const amount = round2(input.lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0));
+      await q(
+        `insert into card_purchases (id, project_id, description, vendor, amount, purchased_at)
+         values ($1, $2, $3, $4, $5, $6)`,
+        [id, projectId, input.description, input.vendor, amount, input.purchasedAt || todayIso()],
+        db,
+      );
+      for (const [position, line] of input.lines.entries()) {
+        await q(
+          `insert into card_purchase_lines (id, card_id, position, description, quantity, unit_price)
+           values ($1, $2, $3, $4, $5, $6)`,
+          [randomUUID(), id, position, line.description, line.quantity, line.unitPrice],
+          db,
+        );
+      }
+      return id;
+    });
+    return (await loadCards("where id = $1", [cardId]))[0];
   },
 
   async deleteCardPurchase(projectId, id) {
     return (
       await q("delete from card_purchases where id = $1 and project_id = $2 returning id", [id, projectId])
+    ).length > 0;
+  },
+
+  async createCardReceipt(projectId, input): Promise<CardReceipt> {
+    return transaction(async (db) => {
+      const cardRows = await q(
+        "select id from card_purchases where id = $1 and project_id = $2 for update",
+        [input.cardId, projectId],
+        db,
+      );
+      if (!cardRows[0]) throw new StoreError("Card purchase not found", 404);
+      const lineRows = await q("select * from card_purchase_lines where id = $1 and card_id = $2", [
+        input.lineId,
+        input.cardId,
+      ], db);
+      if (!lineRows[0]) throw new StoreError("Line not found on card purchase", 404);
+      const receiptRows = await q("select * from card_receipts where line_id = $1", [input.lineId], db);
+      const card = normalizeCardPurchase({
+        ...cardRows[0],
+        lines: lineRows,
+        receipts: receiptRows,
+      });
+      const line = card.lines[0];
+      const remaining = round2(line.quantity - receivedQtyForCardLine(card, line.id));
+      if (input.quantity > remaining + 1e-6) {
+        throw new StoreError(`Only ${remaining} left to receive on this line`, 409);
+      }
+      const rows = await q(
+        `insert into card_receipts (id, card_id, line_id, quantity, received_at, note)
+         values ($1, $2, $3, $4, $5, $6) returning *`,
+        [randomUUID(), input.cardId, input.lineId, input.quantity, input.receivedAt || todayIso(), input.note],
+        db,
+      );
+      return normalizeCardReceipt(rows[0]);
+    });
+  },
+
+  async deleteCardReceipt(projectId, cardId, receiptId) {
+    return (
+      await q(
+        `delete from card_receipts r
+         using card_purchases cp
+         where r.id = $1 and r.card_id = cp.id and cp.project_id = $2 and r.card_id = $3
+         returning r.id`,
+        [receiptId, projectId, cardId],
+      )
     ).length > 0;
   },
 

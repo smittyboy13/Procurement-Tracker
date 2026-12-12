@@ -6,6 +6,7 @@ import { MaterialsBudgetForm } from "@/components/MaterialsBudgetForm";
 import { ProjectBudgetSummary } from "@/components/ProjectBudgetSummary";
 import { ProjectHeader } from "@/components/ProjectHeader";
 import { PurchaseOrderList } from "@/components/PurchaseOrderList";
+import { ReceiveCardItemsForm } from "@/components/ReceiveCardItemsForm";
 import { ReceiveItemsForm } from "@/components/ReceiveItemsForm";
 import { requireViewer } from "@/lib/auth";
 import { getStore } from "@/lib/db";
@@ -32,6 +33,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <NewPoForm projectId={id} />
         <div className="stack">
           <ReceiveItemsForm projectId={id} purchaseOrders={pos} />
+          <ReceiveCardItemsForm projectId={id} cardPurchases={cards} />
           <NewCardPurchaseForm projectId={id} />
         </div>
       </div>

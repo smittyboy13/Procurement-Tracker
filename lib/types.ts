@@ -39,12 +39,25 @@ export type PurchaseOrder = {
   createdAt: string;
 };
 
+export type CardReceipt = {
+  id: string;
+  cardId: string;
+  lineId: string;
+  quantity: number;
+  receivedAt: string;
+  note: string;
+  createdAt: string;
+};
+
 export type CardPurchase = {
   id: string;
   projectId: string;
   description: string;
   vendor: string;
+  /** Line total (sum of lines); kept for sorting and legacy rows. */
   amount: number;
+  lines: PoLine[];
+  receipts: CardReceipt[];
   purchasedAt: string;
   createdAt: string;
 };
@@ -101,8 +114,16 @@ export type NewReceiptInput = {
 export type NewCardPurchaseInput = {
   description: string;
   vendor: string;
-  amount: number;
   purchasedAt: string;
+  lines: { description: string; quantity: number; unitPrice: number }[];
+};
+
+export type NewCardReceiptInput = {
+  cardId: string;
+  lineId: string;
+  quantity: number;
+  receivedAt: string;
+  note: string;
 };
 
 export type NewLaborEntryInput = {

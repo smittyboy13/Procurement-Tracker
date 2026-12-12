@@ -420,7 +420,8 @@ legend {
   min-width: 12rem;
 }
 
-.po-list {
+.po-list,
+.card-list {
   display: flex;
   flex-direction: column;
 }
