@@ -37,23 +37,40 @@ export function PurchaseOrderList({ projectId, purchaseOrders }: { projectId: st
     }
   }
 
-  if (purchaseOrders.length === 0) return <p className="empty">No purchase orders yet.</p>;
-
   const sorted = sortByStatus(purchaseOrders);
+
+  const legend = (
+    <div className="po-legend-panel">
+      <h3 className="po-legend-title">PO status key</h3>
+      <ul className="po-legend" aria-label="Purchase order status colors">
+        <li>
+          <span className="po-legend-swatch placed" aria-hidden />
+          <strong>Placed</strong> — nothing received yet
+        </li>
+        <li>
+          <span className="po-legend-swatch partial" aria-hidden />
+          <strong>Partial</strong> — some items received
+        </li>
+        <li>
+          <span className="po-legend-swatch received" aria-hidden />
+          <strong>Received</strong> — fully received
+        </li>
+      </ul>
+    </div>
+  );
+
+  if (purchaseOrders.length === 0) {
+    return (
+      <div className="po-list">
+        {legend}
+        <p className="empty">No purchase orders yet.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="po-list">
-      <ul className="po-legend" aria-label="Purchase order status colors">
-        <li>
-          <span className="po-legend-swatch placed" /> Placed — nothing received yet
-        </li>
-        <li>
-          <span className="po-legend-swatch partial" /> Partial — some items received
-        </li>
-        <li>
-          <span className="po-legend-swatch received" /> Received — fully received
-        </li>
-      </ul>
+      {legend}
       {sorted.map((po) => {
         const status = poStatus(po);
         const lineById = new Map(po.lines.map((l) => [l.id, l]));

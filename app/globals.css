@@ -405,30 +405,63 @@ legend {
   display: flex;
   flex-direction: column;
 }
+.budget-adjust-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem 1rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+.budget-adjust-form label {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.budget-adjust-form .error,
+.budget-adjust-form .success {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.po-legend-panel {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.po-legend-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+}
 .po-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
+  gap: 0.85rem 1.5rem;
   list-style: none;
-  margin: 0 0 0.75rem;
-  padding: 0.45rem 0.65rem;
-  font-size: 0.8rem;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: #fafbfc;
+  margin: 0;
+  padding: 0;
+  font-size: 0.92rem;
+  color: var(--text);
 }
 .po-legend li {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.55rem;
 }
 .po-legend-swatch {
-  width: 0.85rem;
-  height: 0.85rem;
-  border-radius: 3px;
-  border: 1px solid;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 4px;
+  border: 2px solid;
   flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 .po-legend-swatch.placed {
   background: #fff7e0;
@@ -442,23 +475,29 @@ legend {
   background: #e4f6e8;
   border-color: #8ccf9f;
 }
-.po-card {
-  border: 2px solid var(--border-strong);
+.po-card.card {
+  border-width: 2px;
 }
 .po-card--placed {
-  border-color: #e3c36a;
-  background-color: #fffdf5;
-  box-shadow: inset 4px 0 0 #e3c36a;
+  border-color: #d4a843;
+  background-color: #fff7e0;
 }
 .po-card--partial {
-  border-color: #9db8f2;
-  background-color: #f6f9ff;
-  box-shadow: inset 4px 0 0 #5a8ae8;
+  border-color: #6b94e8;
+  background-color: #e8f0ff;
 }
 .po-card--received {
-  border-color: #8ccf9f;
-  background-color: #f4fbf6;
-  box-shadow: inset 4px 0 0 #3da85c;
+  border-color: #5cb87a;
+  background-color: #e4f6e8;
+}
+.po-card--placed .receipt-list {
+  background: rgba(255, 255, 255, 0.45);
+}
+.po-card--partial .receipt-list {
+  background: rgba(255, 255, 255, 0.5);
+}
+.po-card--received .receipt-list {
+  background: rgba(255, 255, 255, 0.45);
 }
 .po-notes {
   margin: 0 0 0.5rem;
@@ -484,13 +523,18 @@ legend {
   white-space: normal;
 }
 .po-lines-table tr.line-placed td {
-  background: #fff7e0;
+  background: rgba(255, 255, 255, 0.35);
 }
 .po-lines-table tr.line-partial td {
-  background: #e8f0ff;
+  background: rgba(255, 255, 255, 0.4);
 }
 .po-lines-table tr.line-received td {
-  background: #e4f6e8;
+  background: rgba(255, 255, 255, 0.35);
+}
+.po-card--placed .po-lines-table thead th,
+.po-card--partial .po-lines-table thead th,
+.po-card--received .po-lines-table thead th {
+  background: rgba(255, 255, 255, 0.25);
 }
 .po-lines-table tfoot td {
   border-bottom: none;

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { CardPurchaseList } from "@/components/CardPurchaseList";
 import { NewCardPurchaseForm } from "@/components/NewCardPurchaseForm";
 import { NewPoForm } from "@/components/NewPoForm";
+import { MaterialsBudgetForm } from "@/components/MaterialsBudgetForm";
 import { ProjectBudgetSummary } from "@/components/ProjectBudgetSummary";
 import { ProjectHeader } from "@/components/ProjectHeader";
 import { PurchaseOrderList } from "@/components/PurchaseOrderList";
@@ -24,6 +25,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <ProjectHeader id={id} name={summary.project.name} active="po" />
       <section className="card">
         <ProjectBudgetSummary summary={summary} laborHref={`/projects/${id}/labor`} />
+        <MaterialsBudgetForm projectId={id} budget={summary.budget} />
       </section>
 
       <div className="purchase-columns">
