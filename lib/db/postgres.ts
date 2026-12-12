@@ -229,8 +229,15 @@ export const postgresStore: Store = {
     });
   },
 
-  async deleteReceipt(id) {
-    return (await q("delete from receipts where id = $1 returning id", [id])).length > 0;
+  async deleteReceipt(projectId, id) {
+    return (
+      await q(
+        `delete from receipts r using purchase_orders po
+         where r.id = $1 and r.po_id = po.id and po.project_id = $2
+         returning r.id`,
+        [id, projectId],
+      )
+    ).length > 0;
   },
 
   async listCardPurchases(projectId): Promise<CardPurchase[]> {
@@ -252,8 +259,10 @@ export const postgresStore: Store = {
     return normalizeCardPurchase(rows[0]);
   },
 
-  async deleteCardPurchase(id) {
-    return (await q("delete from card_purchases where id = $1 returning id", [id])).length > 0;
+  async deleteCardPurchase(projectId, id) {
+    return (
+      await q("delete from card_purchases where id = $1 and project_id = $2 returning id", [id, projectId])
+    ).length > 0;
   },
 
   async listLaborEntries(projectId): Promise<LaborEntry[]> {
@@ -284,8 +293,10 @@ export const postgresStore: Store = {
     return normalizeLaborEntry(rows[0]);
   },
 
-  async deleteLaborEntry(id) {
-    return (await q("delete from labor_entries where id = $1 returning id", [id])).length > 0;
+  async deleteLaborEntry(projectId, id) {
+    return (
+      await q("delete from labor_entries where id = $1 and project_id = $2 returning id", [id, projectId])
+    ).length > 0;
   },
 
   async getProjectSummary(projectId) {

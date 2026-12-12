@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export function POST(request: Request) {
-  return handle(async () => {
+  return handle(request, async () => {
     const form = await request.formData();
     const file = form.get("file");
     if (!(file instanceof File) || file.size === 0) {
