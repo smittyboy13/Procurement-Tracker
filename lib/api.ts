@@ -4,6 +4,12 @@ import { StoreError } from "./db";
 
 export type RouteContext<P extends Record<string, string>> = { params: Promise<P> };
 
+export function jsonPrivate(body: unknown, init?: ResponseInit): Response {
+  const headers = new Headers(init?.headers);
+  headers.set("Cache-Control", "private, no-store");
+  return Response.json(body, { ...init, headers });
+}
+
 export async function handle(fn: () => Promise<Response>): Promise<Response> {
   try {
     return await fn();

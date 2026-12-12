@@ -198,9 +198,10 @@ export const fileStore: Store = {
       return normalizeReceipt(receipt);
     }),
 
-  deleteReceipt: (id) =>
+  deleteReceipt: (projectId, id) =>
     mutate((d) => {
       for (const raw of d.purchaseOrders) {
+        if (raw.projectId !== projectId) continue;
         const receipts = Array.isArray(raw.receipts) ? (raw.receipts as Raw[]) : [];
         const next = receipts.filter((r) => r.id !== id);
         if (next.length < receipts.length) {
@@ -235,10 +236,10 @@ export const fileStore: Store = {
       return normalizeCardPurchase(raw);
     }),
 
-  deleteCardPurchase: (id) =>
+  deleteCardPurchase: (projectId, id) =>
     mutate((d) => {
       const before = d.cardPurchases.length;
-      d.cardPurchases = d.cardPurchases.filter((c) => c.id !== id);
+      d.cardPurchases = d.cardPurchases.filter((c) => c.id !== id || c.projectId !== projectId);
       return d.cardPurchases.length < before;
     }),
 
@@ -268,10 +269,10 @@ export const fileStore: Store = {
       return normalizeLaborEntry(raw);
     }),
 
-  deleteLaborEntry: (id) =>
+  deleteLaborEntry: (projectId, id) =>
     mutate((d) => {
       const before = d.laborEntries.length;
-      d.laborEntries = d.laborEntries.filter((e) => e.id !== id);
+      d.laborEntries = d.laborEntries.filter((e) => e.id !== id || e.projectId !== projectId);
       return d.laborEntries.length < before;
     }),
 
