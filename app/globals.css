@@ -405,8 +405,60 @@ legend {
   display: flex;
   flex-direction: column;
 }
+.po-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fafbfc;
+}
+.po-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.po-legend-swatch {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 3px;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+.po-legend-swatch.placed {
+  background: #fff7e0;
+  border-color: #e3c36a;
+}
+.po-legend-swatch.partial {
+  background: #e8f0ff;
+  border-color: #9db8f2;
+}
+.po-legend-swatch.received {
+  background: #e4f6e8;
+  border-color: #8ccf9f;
+}
 .po-card {
   border: 2px solid var(--border-strong);
+}
+.po-card--placed {
+  border-color: #e3c36a;
+  background-color: #fffdf5;
+  box-shadow: inset 4px 0 0 #e3c36a;
+}
+.po-card--partial {
+  border-color: #9db8f2;
+  background-color: #f6f9ff;
+  box-shadow: inset 4px 0 0 #5a8ae8;
+}
+.po-card--received {
+  border-color: #8ccf9f;
+  background-color: #f4fbf6;
+  box-shadow: inset 4px 0 0 #3da85c;
 }
 .po-notes {
   margin: 0 0 0.5rem;

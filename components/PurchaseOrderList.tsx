@@ -10,6 +10,16 @@ import type { PurchaseOrder } from "@/lib/types";
 
 const STATUS_LABEL = { placed: "Placed", partial: "Partial", received: "Received" } as const;
 
+const STATUS_SORT: Record<keyof typeof STATUS_LABEL, number> = { placed: 0, partial: 1, received: 2 };
+
+function sortByStatus(pos: PurchaseOrder[]): PurchaseOrder[] {
+  return [...pos].sort((a, b) => {
+    const byStatus = STATUS_SORT[poStatus(a)] - STATUS_SORT[poStatus(b)];
+    if (byStatus !== 0) return byStatus;
+    return b.orderedAt.localeCompare(a.orderedAt);
+  });
+}
+
 export function PurchaseOrderList({ projectId, purchaseOrders }: { projectId: string; purchaseOrders: PurchaseOrder[] }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -29,13 +39,26 @@ export function PurchaseOrderList({ projectId, purchaseOrders }: { projectId: st
 
   if (purchaseOrders.length === 0) return <p className="empty">No purchase orders yet.</p>;
 
+  const sorted = sortByStatus(purchaseOrders);
+
   return (
     <div className="po-list">
-      {purchaseOrders.map((po) => {
+      <ul className="po-legend" aria-label="Purchase order status colors">
+        <li>
+          <span className="po-legend-swatch placed" /> Placed — nothing received yet
+        </li>
+        <li>
+          <span className="po-legend-swatch partial" /> Partial — some items received
+        </li>
+        <li>
+          <span className="po-legend-swatch received" /> Received — fully received
+        </li>
+      </ul>
+      {sorted.map((po) => {
         const status = poStatus(po);
         const lineById = new Map(po.lines.map((l) => [l.id, l]));
         return (
-          <article key={po.id} className="card po-card">
+          <article key={po.id} className={`card po-card po-card--${status}`}>
             <header className="card-head">
               <div>
                 <h3>
