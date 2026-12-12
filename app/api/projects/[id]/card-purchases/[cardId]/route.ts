@@ -6,8 +6,10 @@ export const dynamic = "force-dynamic";
 
 export function DELETE(_request: Request, { params }: RouteContext<{ id: string; cardId: string }>) {
   return handle(async () => {
-    const { cardId } = await params;
-    const ok = await getStore().deleteCardPurchase(cardId);
-    return ok ? NextResponse.json({ ok: true }) : notFound("Card purchase not found");
+    const { id, cardId } = await params;
+    const purchase = await getStore().getCardPurchase(cardId);
+    if (!purchase || purchase.projectId !== id) return notFound("Card purchase not found");
+    await getStore().deleteCardPurchase(cardId);
+    return NextResponse.json({ ok: true });
   });
 }

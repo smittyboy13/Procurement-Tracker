@@ -229,6 +229,16 @@ export const postgresStore: Store = {
     });
   },
 
+  async getReceiptProjectId(receiptId) {
+    const rows = await q(
+      `select po.project_id from receipts r
+       join purchase_orders po on po.id = r.po_id
+       where r.id = $1`,
+      [receiptId],
+    );
+    return rows[0] ? String(rows[0].project_id) : null;
+  },
+
   async deleteReceipt(id) {
     return (await q("delete from receipts where id = $1 returning id", [id])).length > 0;
   },
@@ -239,6 +249,11 @@ export const postgresStore: Store = {
         projectId,
       ])
     ).map(normalizeCardPurchase);
+  },
+
+  async getCardPurchase(id) {
+    const rows = await q("select * from card_purchases where id = $1", [id]);
+    return rows[0] ? normalizeCardPurchase(rows[0]) : null;
   },
 
   async createCardPurchase(projectId, input) {
@@ -262,6 +277,11 @@ export const postgresStore: Store = {
         projectId,
       ])
     ).map(normalizeLaborEntry);
+  },
+
+  async getLaborEntry(id) {
+    const rows = await q("select * from labor_entries where id = $1", [id]);
+    return rows[0] ? normalizeLaborEntry(rows[0]) : null;
   },
 
   async createLaborEntry(projectId, input) {

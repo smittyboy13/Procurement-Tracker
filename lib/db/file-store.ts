@@ -198,6 +198,17 @@ export const fileStore: Store = {
       return normalizeReceipt(receipt);
     }),
 
+  getReceiptProjectId: (receiptId) =>
+    read((d) => {
+      for (const raw of d.purchaseOrders) {
+        const receipts = Array.isArray(raw.receipts) ? (raw.receipts as Raw[]) : [];
+        if (receipts.some((r) => r.id === receiptId)) {
+          return String(raw.projectId);
+        }
+      }
+      return null;
+    }),
+
   deleteReceipt: (id) =>
     mutate((d) => {
       for (const raw of d.purchaseOrders) {
@@ -218,6 +229,12 @@ export const fileStore: Store = {
         .map(normalizeCardPurchase)
         .sort((a, b) => b.purchasedAt.localeCompare(a.purchasedAt) || byCreated(b, a)),
     ),
+
+  getCardPurchase: (id) =>
+    read((d) => {
+      const raw = d.cardPurchases.find((c) => c.id === id);
+      return raw ? normalizeCardPurchase(raw) : null;
+    }),
 
   createCardPurchase: (projectId, input) =>
     mutate((d) => {
@@ -249,6 +266,12 @@ export const fileStore: Store = {
         .map(normalizeLaborEntry)
         .sort((a, b) => b.workedOn.localeCompare(a.workedOn) || byCreated(b, a)),
     ),
+
+  getLaborEntry: (id) =>
+    read((d) => {
+      const raw = d.laborEntries.find((e) => e.id === id);
+      return raw ? normalizeLaborEntry(raw) : null;
+    }),
 
   createLaborEntry: (projectId, input) =>
     mutate((d) => {
