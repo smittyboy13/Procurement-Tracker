@@ -7,23 +7,26 @@ import { formatDate, formatMoney, formatQty } from "@/lib/money";
 import { poDisplayLabel } from "@/lib/po-label";
 import { poSubtotal, poTotal, receivedQtyForLine } from "@/lib/po-math";
 import { lineStatus, poStatus } from "@/lib/receipt-open";
+import { type PoSortKey, sortPurchaseOrders } from "@/lib/sort-reports";
 import type { PurchaseOrder } from "@/lib/types";
+import { ReportSortSelect } from "./ReportSortSelect";
 
 const STATUS_LABEL = { placed: "Placed", partial: "Partial", received: "Received" } as const;
 
-const STATUS_SORT: Record<keyof typeof STATUS_LABEL, number> = { placed: 0, partial: 1, received: 2 };
-
-function sortByStatus(pos: PurchaseOrder[]): PurchaseOrder[] {
-  return [...pos].sort((a, b) => {
-    const byStatus = STATUS_SORT[poStatus(a)] - STATUS_SORT[poStatus(b)];
-    if (byStatus !== 0) return byStatus;
-    return b.orderedAt.localeCompare(a.orderedAt);
-  });
-}
+const PO_SORT_OPTIONS: { value: PoSortKey; label: string }[] = [
+  { value: "status", label: "Status (needs action first)" },
+  { value: "date-desc", label: "Order date (newest)" },
+  { value: "date-asc", label: "Order date (oldest)" },
+  { value: "number", label: "PO number (A–Z)" },
+  { value: "vendor", label: "Vendor (A–Z)" },
+  { value: "total-desc", label: "Total (high to low)" },
+  { value: "total-asc", label: "Total (low to high)" },
+];
 
 export function PurchaseOrderList({ projectId, purchaseOrders }: { projectId: string; purchaseOrders: PurchaseOrder[] }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [sortKey, setSortKey] = useState<PoSortKey>("status");
 
   async function run(id: string, url: string, confirmText?: string) {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -38,7 +41,11 @@ export function PurchaseOrderList({ projectId, purchaseOrders }: { projectId: st
     }
   }
 
-  const sorted = sortByStatus(purchaseOrders);
+  const sorted = sortPurchaseOrders(purchaseOrders, sortKey);
+
+  const sortBar = (
+    <ReportSortSelect id="po-sort" value={sortKey} options={PO_SORT_OPTIONS} onChange={(v) => setSortKey(v as PoSortKey)} />
+  );
 
   const legend = (
     <div className="po-legend-panel">
@@ -63,6 +70,7 @@ export function PurchaseOrderList({ projectId, purchaseOrders }: { projectId: st
   if (purchaseOrders.length === 0) {
     return (
       <div className="po-list">
+        {sortBar}
         {legend}
         <p className="empty">No purchase orders yet.</p>
       </div>
@@ -71,6 +79,7 @@ export function PurchaseOrderList({ projectId, purchaseOrders }: { projectId: st
 
   return (
     <div className="po-list">
+      {sortBar}
       {legend}
       {sorted.map((po) => {
         const status = poStatus(po);
