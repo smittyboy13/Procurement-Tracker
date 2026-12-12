@@ -6,16 +6,16 @@ export const dynamic = "force-dynamic";
 
 type Ctx = RouteContext<{ id: string; poId: string }>;
 
-export function GET(_request: Request, { params }: Ctx) {
-  return handle(async () => {
+export function GET(request: Request, { params }: Ctx) {
+  return handle(request, async () => {
     const { id, poId } = await params;
     const po = await getStore().getPurchaseOrder(poId);
     return po && po.projectId === id ? NextResponse.json(po) : notFound("Purchase order not found");
   });
 }
 
-export function DELETE(_request: Request, { params }: Ctx) {
-  return handle(async () => {
+export function DELETE(request: Request, { params }: Ctx) {
+  return handle(request, async () => {
     const { id, poId } = await params;
     const po = await getStore().getPurchaseOrder(poId);
     if (!po || po.projectId !== id) return notFound("Purchase order not found");

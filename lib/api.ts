@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { requireIdentity } from "@/cursor/identity";
 import { StoreError } from "./db";
 
 export type RouteContext<P extends Record<string, string>> = { params: Promise<P> };
 
-export async function handle(fn: () => Promise<Response>): Promise<Response> {
+const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+export async function handle(request: Request, fn: () => Promise<Response>): Promise<Response> {
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
+  if (identity.stage === "preview" && MUTATING.has(request.method)) {
+    return NextResponse.json({ error: "forbidden", reason: "preview_read_only" }, { status: 403 });
+  }
+
   try {
     return await fn();
   } catch (error) {
