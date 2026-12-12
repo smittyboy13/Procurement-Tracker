@@ -1,0 +1,111 @@
+export type Project = {
+  id: string;
+  name: string;
+  budget: number;
+  laborBudget: number;
+  createdAt: string;
+};
+
+export type Receipt = {
+  id: string;
+  poId: string;
+  lineId: string;
+  quantity: number;
+  receivedAt: string;
+  note: string;
+  createdAt: string;
+};
+
+export type PoLine = {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+};
+
+export type PurchaseOrder = {
+  id: string;
+  projectId: string;
+  poNumber: string;
+  vendor: string;
+  orderedAt: string;
+  notes: string;
+  tax: number;
+  shipping: number;
+  lines: PoLine[];
+  receipts: Receipt[];
+  createdAt: string;
+};
+
+export type CardPurchase = {
+  id: string;
+  projectId: string;
+  description: string;
+  vendor: string;
+  amount: number;
+  purchasedAt: string;
+  createdAt: string;
+};
+
+export type LaborEntry = {
+  id: string;
+  projectId: string;
+  workedOn: string;
+  worker: string;
+  description: string;
+  hours: number;
+  hourlyRate: number;
+  amount: number;
+  createdAt: string;
+};
+
+export type ProjectSummary = {
+  project: Project;
+  budget: number;
+  poCount: number;
+  poTotal: number;
+  cardTotal: number;
+  committed: number;
+  receivedValue: number;
+  remaining: number;
+  laborBudget: number;
+  laborHours: number;
+  laborSpent: number;
+  laborRemaining: number;
+};
+
+export type NewProjectInput = { name: string; budget: number; laborBudget: number };
+export type UpdateProjectInput = Partial<NewProjectInput>;
+
+export type NewPoInput = {
+  poNumber: string;
+  vendor: string;
+  orderedAt: string;
+  notes: string;
+  tax: number;
+  shipping: number;
+  lines: { description: string; quantity: number; unitPrice: number }[];
+};
+
+export type NewReceiptInput = {
+  poId: string;
+  lineId: string;
+  quantity: number;
+  receivedAt: string;
+  note: string;
+};
+
+export type NewCardPurchaseInput = {
+  description: string;
+  vendor: string;
+  amount: number;
+  purchasedAt: string;
+};
+
+export type NewLaborEntryInput = {
+  workedOn: string;
+  worker: string;
+  description: string;
+  hours: number;
+  hourlyRate: number;
+};
