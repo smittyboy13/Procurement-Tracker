@@ -6,11 +6,13 @@ import { ProjectBudgetSummary } from "@/components/ProjectBudgetSummary";
 import { ProjectHeader } from "@/components/ProjectHeader";
 import { PurchaseOrderList } from "@/components/PurchaseOrderList";
 import { ReceiveItemsForm } from "@/components/ReceiveItemsForm";
+import { requireViewer } from "@/lib/auth";
 import { getStore } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireViewer();
   const { id } = await params;
   const store = getStore();
   const summary = await store.getProjectSummary(id);

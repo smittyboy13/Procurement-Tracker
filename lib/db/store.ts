@@ -26,15 +26,15 @@ export interface Store {
   deletePurchaseOrder(id: string): Promise<boolean>;
 
   createReceipt(projectId: string, input: NewReceiptInput): Promise<Receipt>;
-  deleteReceipt(id: string): Promise<boolean>;
+  deleteReceipt(projectId: string, id: string): Promise<boolean>;
 
   listCardPurchases(projectId: string): Promise<CardPurchase[]>;
   createCardPurchase(projectId: string, input: NewCardPurchaseInput): Promise<CardPurchase>;
-  deleteCardPurchase(id: string): Promise<boolean>;
+  deleteCardPurchase(projectId: string, id: string): Promise<boolean>;
 
   listLaborEntries(projectId: string): Promise<LaborEntry[]>;
   createLaborEntry(projectId: string, input: NewLaborEntryInput): Promise<LaborEntry>;
-  deleteLaborEntry(id: string): Promise<boolean>;
+  deleteLaborEntry(projectId: string, id: string): Promise<boolean>;
 
   getProjectSummary(projectId: string): Promise<ProjectSummary | null>;
   listProjectSummaries(): Promise<ProjectSummary[]>;

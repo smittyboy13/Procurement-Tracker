@@ -5,11 +5,13 @@ import { LaborEntryList } from "@/components/LaborEntryList";
 import { NewLaborEntryForm } from "@/components/NewLaborEntryForm";
 import { ProjectHeader } from "@/components/ProjectHeader";
 import { formatHours, formatMoney } from "@/lib/money";
+import { requireViewer } from "@/lib/auth";
 import { getStore } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function LaborPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireViewer();
   const { id } = await params;
   const store = getStore();
   const summary = await store.getProjectSummary(id);
