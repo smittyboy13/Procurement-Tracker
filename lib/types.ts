@@ -27,6 +27,8 @@ export type PurchaseOrder = {
   id: string;
   projectId: string;
   poNumber: string;
+  /** Short summary shown beside the PO number in lists and receive dropdowns. */
+  description: string;
   vendor: string;
   orderedAt: string;
   notes: string;
@@ -79,6 +81,7 @@ export type UpdateProjectInput = Partial<NewProjectInput>;
 
 export type NewPoInput = {
   poNumber: string;
+  description: string;
   vendor: string;
   orderedAt: string;
   notes: string;

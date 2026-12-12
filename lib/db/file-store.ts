@@ -152,6 +152,7 @@ export const fileStore: Store = {
         id: randomUUID(),
         projectId,
         poNumber: input.poNumber,
+        description: input.description,
         vendor: input.vendor,
         orderedAt: input.orderedAt || todayIso(),
         notes: input.notes,

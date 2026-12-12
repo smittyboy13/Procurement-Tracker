@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiRequest, errorMessage } from "@/lib/client-api";
 import { formatDate, formatMoney, formatQty } from "@/lib/money";
+import { poDisplayLabel } from "@/lib/po-label";
 import { poSubtotal, poTotal, receivedQtyForLine } from "@/lib/po-math";
 import { lineStatus, poStatus } from "@/lib/receipt-open";
 import type { PurchaseOrder } from "@/lib/types";
@@ -79,7 +80,8 @@ export function PurchaseOrderList({ projectId, purchaseOrders }: { projectId: st
             <header className="card-head">
               <div>
                 <h3>
-                  {po.poNumber} <span className="muted">&middot; {po.vendor}</span>
+                  {poDisplayLabel(po)}
+                  {po.description.trim() ? <span className="muted"> &middot; {po.vendor}</span> : null}
                 </h3>
                 <p className="muted small-text">Ordered {formatDate(po.orderedAt)}</p>
               </div>

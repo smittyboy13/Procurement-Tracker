@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { apiRequest, errorMessage } from "@/lib/client-api";
 import { formatQty, todayIso } from "@/lib/money";
+import { poDisplayLabel } from "@/lib/po-label";
 import { lineRemaining, openLines, openPurchaseOrders } from "@/lib/receipt-open";
 import type { PurchaseOrder } from "@/lib/types";
 
@@ -66,7 +67,7 @@ export function ReceiveItemsForm({ projectId, purchaseOrders }: { projectId: str
             >
               {open.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.poNumber} - {p.vendor}
+                  {poDisplayLabel(p)}
                 </option>
               ))}
             </select>
