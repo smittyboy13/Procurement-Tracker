@@ -23,6 +23,11 @@ export type PoLine = {
   unitPrice: number;
 };
 
+export type AttachmentMeta = {
+  fileName: string;
+  contentType: string;
+};
+
 export type PurchaseOrder = {
   id: string;
   projectId: string;
@@ -34,6 +39,7 @@ export type PurchaseOrder = {
   notes: string;
   tax: number;
   shipping: number;
+  attachment: AttachmentMeta | null;
   lines: PoLine[];
   receipts: Receipt[];
   createdAt: string;
@@ -49,11 +55,6 @@ export type CardReceipt = {
   createdAt: string;
 };
 
-export type CardAttachmentMeta = {
-  fileName: string;
-  contentType: string;
-};
-
 export type CardPurchase = {
   id: string;
   projectId: string;
@@ -61,7 +62,7 @@ export type CardPurchase = {
   vendor: string;
   tax: number;
   shipping: number;
-  attachment: CardAttachmentMeta | null;
+  attachment: AttachmentMeta | null;
   /** Line subtotal + tax + shipping; kept for sorting and legacy rows. */
   amount: number;
   lines: PoLine[];

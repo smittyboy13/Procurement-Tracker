@@ -73,6 +73,8 @@ export function normalizePo(raw: Record<string, unknown>): PurchaseOrder {
   const receipts = Array.isArray(raw.receipts)
     ? (raw.receipts as Record<string, unknown>[]).map(normalizeReceipt)
     : [];
+  const attachmentName = str(raw.attachmentFileName ?? raw.attachment_file_name);
+  const attachmentType = str(raw.attachmentContentType ?? raw.attachment_content_type);
   return {
     id: str(raw.id),
     projectId: str(raw.projectId ?? raw.project_id),
@@ -83,6 +85,9 @@ export function normalizePo(raw: Record<string, unknown>): PurchaseOrder {
     notes: str(raw.notes),
     tax: num(raw.tax),
     shipping: num(raw.shipping),
+    attachment: attachmentName
+      ? { fileName: attachmentName, contentType: attachmentType || "application/octet-stream" }
+      : null,
     lines,
     receipts,
     createdAt: isoTimestamp(raw.createdAt ?? raw.created_at),

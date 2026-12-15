@@ -141,6 +141,24 @@ h3 {
   align-items: center;
   flex-wrap: wrap;
 }
+.transaction-attachment {
+  margin-top: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .card-actions {
   margin-top: 0.75rem;
 }

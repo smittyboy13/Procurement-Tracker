@@ -10,6 +10,7 @@ import { lineStatus, poStatus } from "@/lib/receipt-open";
 import { type PoSortKey, sortPurchaseOrders } from "@/lib/sort-reports";
 import type { PurchaseOrder } from "@/lib/types";
 import { ReportSortSelect } from "./ReportSortSelect";
+import { TransactionAttachment } from "./TransactionAttachment";
 
 const STATUS_LABEL = { placed: "Placed", partial: "Partial", received: "Received" } as const;
 
@@ -93,6 +94,14 @@ export function PurchaseOrderList({ projectId, purchaseOrders }: { projectId: st
                   {po.description.trim() ? <span className="muted"> &middot; {po.vendor}</span> : null}
                 </h3>
                 <p className="muted small-text">Ordered {formatDate(po.orderedAt)}</p>
+                <TransactionAttachment
+                  projectId={projectId}
+                  kind="po"
+                  recordId={po.id}
+                  attachment={po.attachment}
+                  busy={busyId === po.id}
+                  onBusyChange={(b) => setBusyId(b ? po.id : null)}
+                />
               </div>
               <div className="head-actions">
                 <span className={`badge ${status}`}>{STATUS_LABEL[status]}</span>

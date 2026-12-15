@@ -26,6 +26,15 @@ export interface Store {
   getPurchaseOrder(id: string): Promise<PurchaseOrder | null>;
   createPurchaseOrder(projectId: string, input: NewPoInput): Promise<PurchaseOrder>;
   deletePurchaseOrder(id: string): Promise<boolean>;
+  setPurchaseOrderAttachment(
+    projectId: string,
+    poId: string,
+    attachment: { fileName: string; contentType: string; data: Buffer },
+  ): Promise<PurchaseOrder | null>;
+  getPurchaseOrderAttachment(
+    projectId: string,
+    poId: string,
+  ): Promise<{ fileName: string; contentType: string; data: Buffer } | null>;
 
   createReceipt(projectId: string, input: NewReceiptInput): Promise<Receipt>;
   deleteReceipt(projectId: string, id: string): Promise<boolean>;
@@ -40,6 +49,11 @@ export interface Store {
     projectId: string,
     cardId: string,
   ): Promise<{ fileName: string; contentType: string; data: Buffer } | null>;
+  setCardPurchaseAttachment(
+    projectId: string,
+    cardId: string,
+    attachment: { fileName: string; contentType: string; data: Buffer },
+  ): Promise<CardPurchase | null>;
   deleteCardPurchase(projectId: string, id: string): Promise<boolean>;
 
   createCardReceipt(projectId: string, input: NewCardReceiptInput): Promise<CardReceipt>;
