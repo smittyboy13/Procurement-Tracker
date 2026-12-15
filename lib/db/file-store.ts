@@ -175,6 +175,32 @@ export const fileStore: Store = {
       return d.purchaseOrders.length < before;
     }),
 
+  getPurchaseOrderAttachment: (projectId, poId) =>
+    read((d) => {
+      const raw = d.purchaseOrders.find((p) => p.id === poId && p.projectId === projectId);
+      if (!raw) return null;
+      const fileName = typeof raw.attachmentFileName === "string" ? raw.attachmentFileName : "";
+      const base64 = typeof raw.attachmentBase64 === "string" ? raw.attachmentBase64 : "";
+      if (!fileName || !base64) return null;
+      return {
+        fileName,
+        contentType:
+          (typeof raw.attachmentContentType === "string" && raw.attachmentContentType) ||
+          "application/octet-stream",
+        data: Buffer.from(base64, "base64"),
+      };
+    }),
+
+  setPurchaseOrderAttachment: (projectId, poId, attachment) =>
+    mutate((d) => {
+      const raw = d.purchaseOrders.find((p) => p.id === poId && p.projectId === projectId);
+      if (!raw) return null;
+      raw.attachmentFileName = attachment.fileName;
+      raw.attachmentContentType = attachment.contentType;
+      raw.attachmentBase64 = attachment.data.toString("base64");
+      return normalizePo(raw);
+    }),
+
   createReceipt: (projectId, input) =>
     mutate((d) => {
       const raw = d.purchaseOrders.find((p) => p.id === input.poId && p.projectId === projectId);
@@ -264,6 +290,16 @@ export const fileStore: Store = {
           "application/octet-stream",
         data: Buffer.from(base64, "base64"),
       };
+    }),
+
+  setCardPurchaseAttachment: (projectId, cardId, attachment) =>
+    mutate((d) => {
+      const raw = d.cardPurchases.find((c) => c.id === cardId && c.projectId === projectId);
+      if (!raw) return null;
+      raw.attachmentFileName = attachment.fileName;
+      raw.attachmentContentType = attachment.contentType;
+      raw.attachmentBase64 = attachment.data.toString("base64");
+      return normalizeCardPurchase(raw);
     }),
 
   createCardReceipt: (projectId, input) =>

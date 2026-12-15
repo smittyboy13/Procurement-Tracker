@@ -9,6 +9,7 @@ import { formatDate, formatMoney, formatQty } from "@/lib/money";
 import { type CardSortKey, sortCardPurchases } from "@/lib/sort-reports";
 import type { CardPurchase } from "@/lib/types";
 import { ReportSortSelect } from "./ReportSortSelect";
+import { TransactionAttachment } from "./TransactionAttachment";
 
 const STATUS_LABEL = { placed: "Placed", partial: "Partial", received: "Received" } as const;
 
@@ -80,17 +81,14 @@ export function CardPurchaseList({ projectId, purchases }: { projectId: string; 
                   {card.description} <span className="muted">&middot; {card.vendor || "—"}</span>
                 </h3>
                 <p className="muted small-text">Charged {formatDate(card.purchasedAt)}</p>
-                {card.attachment ? (
-                  <p className="small-text">
-                    <a
-                      className="link-button"
-                      href={`/api/projects/${projectId}/card-purchases/${card.id}/attachment`}
-                      download={card.attachment.fileName}
-                    >
-                      {card.attachment.fileName}
-                    </a>
-                  </p>
-                ) : null}
+                <TransactionAttachment
+                  projectId={projectId}
+                  kind="card"
+                  recordId={card.id}
+                  attachment={card.attachment}
+                  busy={busyId === card.id}
+                  onBusyChange={(b) => setBusyId(b ? card.id : null)}
+                />
               </div>
               <div className="head-actions">
                 <span className={`badge ${status}`}>{STATUS_LABEL[status]}</span>

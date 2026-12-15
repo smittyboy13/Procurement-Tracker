@@ -94,9 +94,12 @@ async function transaction<T>(fn: (db: Queryable) => Promise<T>): Promise<T> {
   }
 }
 
+const PO_LIST_COLUMNS = `id, project_id, po_number, description, vendor, ordered_at, notes, tax, shipping, created_at,
+  attachment_file_name, attachment_content_type`;
+
 async function loadPos(whereSql: string, params: unknown[]): Promise<PurchaseOrder[]> {
   const pos = await q(
-    `select * from purchase_orders ${whereSql} order by ordered_at desc, created_at desc`,
+    `select ${PO_LIST_COLUMNS} from purchase_orders ${whereSql} order by ordered_at desc, created_at desc`,
     params,
   );
   if (pos.length === 0) return [];
@@ -224,6 +227,36 @@ export const postgresStore: Store = {
     return (await q("delete from purchase_orders where id = $1 returning id", [id])).length > 0;
   },
 
+  async getPurchaseOrderAttachment(projectId, poId) {
+    const rows = await q(
+      `select attachment_file_name, attachment_content_type, attachment_data
+       from purchase_orders where id = $1 and project_id = $2`,
+      [poId, projectId],
+    );
+    const row = rows[0];
+    if (!row?.attachment_data || !row.attachment_file_name) return null;
+    const data = row.attachment_data as Buffer;
+    return {
+      fileName: String(row.attachment_file_name),
+      contentType: String(row.attachment_content_type || "application/octet-stream"),
+      data: Buffer.isBuffer(data) ? data : Buffer.from(data),
+    };
+  },
+
+  async setPurchaseOrderAttachment(projectId, poId, attachment) {
+    const rows = await q(
+      `update purchase_orders set
+         attachment_file_name = $3,
+         attachment_content_type = $4,
+         attachment_data = $5
+       where id = $1 and project_id = $2
+       returning id`,
+      [poId, projectId, attachment.fileName, attachment.contentType, attachment.data],
+    );
+    if (!rows[0]) return null;
+    return (await loadPos("where id = $1", [poId]))[0] ?? null;
+  },
+
   async createReceipt(projectId, input): Promise<Receipt> {
     return transaction(async (db) => {
       const poRows = await q(
@@ -323,6 +356,20 @@ export const postgresStore: Store = {
       contentType: String(row.attachment_content_type || "application/octet-stream"),
       data: Buffer.isBuffer(data) ? data : Buffer.from(data),
     };
+  },
+
+  async setCardPurchaseAttachment(projectId, cardId, attachment) {
+    const rows = await q(
+      `update card_purchases set
+         attachment_file_name = $3,
+         attachment_content_type = $4,
+         attachment_data = $5
+       where id = $1 and project_id = $2
+       returning id`,
+      [cardId, projectId, attachment.fileName, attachment.contentType, attachment.data],
+    );
+    if (!rows[0]) return null;
+    return (await loadCards("where id = $1", [cardId]))[0] ?? null;
   },
 
   async deleteCardPurchase(projectId, id) {
