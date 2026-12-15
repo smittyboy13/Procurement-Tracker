@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import pg from "pg";
+import { cardTotal } from "../card-math";
 import { round2, todayIso } from "../money";
 import { receivedQtyForCardLine } from "../card-math";
 import { receivedQtyForLine } from "../po-math";
@@ -113,9 +114,12 @@ async function loadPos(whereSql: string, params: unknown[]): Promise<PurchaseOrd
   );
 }
 
+const CARD_LIST_COLUMNS = `id, project_id, description, vendor, amount, purchased_at, created_at, tax, shipping,
+  attachment_file_name, attachment_content_type`;
+
 async function loadCards(whereSql: string, params: unknown[]): Promise<CardPurchase[]> {
   const cards = await q(
-    `select * from card_purchases ${whereSql} order by purchased_at desc, created_at desc`,
+    `select ${CARD_LIST_COLUMNS} from card_purchases ${whereSql} order by purchased_at desc, created_at desc`,
     params,
   );
   if (cards.length === 0) return [];
@@ -261,16 +265,35 @@ export const postgresStore: Store = {
 
   listCardPurchases: (projectId) => loadCards("where project_id = $1", [projectId]),
 
-  async createCardPurchase(projectId, input) {
+  async createCardPurchase(projectId, input, attachment) {
     const cardId = await transaction(async (db) => {
       const project = await q("select id from projects where id = $1", [projectId], db);
       if (!project[0]) throw new StoreError("Project not found", 404);
       const id = randomUUID();
-      const amount = round2(input.lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0));
+      const amount = cardTotal({
+        lines: input.lines.map((l, i) => ({ id: String(i), ...l })),
+        tax: input.tax,
+        shipping: input.shipping,
+      });
       await q(
-        `insert into card_purchases (id, project_id, description, vendor, amount, purchased_at)
-         values ($1, $2, $3, $4, $5, $6)`,
-        [id, projectId, input.description, input.vendor, amount, input.purchasedAt || todayIso()],
+        `insert into card_purchases (
+           id, project_id, description, vendor, amount, purchased_at, tax, shipping,
+           attachment_file_name, attachment_content_type, attachment_data
+         )
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        [
+          id,
+          projectId,
+          input.description,
+          input.vendor,
+          amount,
+          input.purchasedAt || todayIso(),
+          input.tax,
+          input.shipping,
+          attachment?.fileName ?? "",
+          attachment?.contentType ?? "",
+          attachment?.data ?? null,
+        ],
         db,
       );
       for (const [position, line] of input.lines.entries()) {
@@ -284,6 +307,22 @@ export const postgresStore: Store = {
       return id;
     });
     return (await loadCards("where id = $1", [cardId]))[0];
+  },
+
+  async getCardPurchaseAttachment(projectId, cardId) {
+    const rows = await q(
+      `select attachment_file_name, attachment_content_type, attachment_data
+       from card_purchases where id = $1 and project_id = $2`,
+      [cardId, projectId],
+    );
+    const row = rows[0];
+    if (!row?.attachment_data || !row.attachment_file_name) return null;
+    const data = row.attachment_data as Buffer;
+    return {
+      fileName: String(row.attachment_file_name),
+      contentType: String(row.attachment_content_type || "application/octet-stream"),
+      data: Buffer.isBuffer(data) ? data : Buffer.from(data),
+    };
   },
 
   async deleteCardPurchase(projectId, id) {

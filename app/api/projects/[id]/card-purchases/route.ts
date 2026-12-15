@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { type RouteContext, handle, notFound } from "@/lib/api";
 import { getStore } from "@/lib/db";
-import { newCardPurchaseSchema } from "@/lib/validation";
+import { ParseCardBodyError, parseCardPurchaseBody } from "@/lib/parse-card-purchase-body";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,18 @@ export function GET(_request: Request, { params }: Ctx) {
 export function POST(request: Request, { params }: Ctx) {
   return handle(async () => {
     const { id } = await params;
-    const input = newCardPurchaseSchema.parse(await request.json());
-    return NextResponse.json(await getStore().createCardPurchase(id, input), { status: 201 });
+    let parsed;
+    try {
+      parsed = await parseCardPurchaseBody(request);
+    } catch (e) {
+      if (e instanceof ParseCardBodyError) {
+        return NextResponse.json({ error: e.message }, { status: e.status });
+      }
+      throw e;
+    }
+    return NextResponse.json(
+      await getStore().createCardPurchase(id, parsed.input, parsed.attachment ?? undefined),
+      { status: 201 },
+    );
   });
 }

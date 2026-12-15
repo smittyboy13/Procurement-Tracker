@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { round2, todayIso } from "../money";
-import { receivedQtyForCardLine } from "../card-math";
+import { cardTotal, receivedQtyForCardLine } from "../card-math";
 import { receivedQtyForLine } from "../po-math";
 import type { PurchaseOrder } from "../types";
 import {
@@ -223,24 +223,47 @@ export const fileStore: Store = {
         .sort((a, b) => b.purchasedAt.localeCompare(a.purchasedAt) || byCreated(b, a)),
     ),
 
-  createCardPurchase: (projectId, input) =>
+  createCardPurchase: (projectId, input, attachment) =>
     mutate((d) => {
       if (!d.projects.some((p) => p.id === projectId)) throw new StoreError("Project not found", 404);
       const lines = input.lines.map((l) => ({ id: randomUUID(), ...l }));
-      const amount = round2(lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0));
       const raw: Raw = {
         id: randomUUID(),
         projectId,
         description: input.description,
         vendor: input.vendor,
-        amount,
+        tax: input.tax,
+        shipping: input.shipping,
+        amount: 0,
         lines,
         receipts: [],
         purchasedAt: input.purchasedAt || todayIso(),
         createdAt: new Date().toISOString(),
       };
+      if (attachment) {
+        raw.attachmentFileName = attachment.fileName;
+        raw.attachmentContentType = attachment.contentType;
+        raw.attachmentBase64 = attachment.data.toString("base64");
+      }
+      raw.amount = cardTotal({ lines, tax: input.tax, shipping: input.shipping });
       d.cardPurchases.push(raw);
       return normalizeCardPurchase(raw);
+    }),
+
+  getCardPurchaseAttachment: (projectId, cardId) =>
+    read((d) => {
+      const raw = d.cardPurchases.find((c) => c.id === cardId && c.projectId === projectId);
+      if (!raw) return null;
+      const fileName = typeof raw.attachmentFileName === "string" ? raw.attachmentFileName : "";
+      const base64 = typeof raw.attachmentBase64 === "string" ? raw.attachmentBase64 : "";
+      if (!fileName || !base64) return null;
+      return {
+        fileName,
+        contentType:
+          (typeof raw.attachmentContentType === "string" && raw.attachmentContentType) ||
+          "application/octet-stream",
+        data: Buffer.from(base64, "base64"),
+      };
     }),
 
   createCardReceipt: (projectId, input) =>

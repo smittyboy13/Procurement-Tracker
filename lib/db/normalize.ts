@@ -143,11 +143,16 @@ function legacyCardReceipts(raw: Record<string, unknown>, lines: PoLine[]): Card
 export function normalizeCardPurchase(raw: Record<string, unknown>): CardPurchase {
   const lines = legacyCardLines(raw);
   const receipts = legacyCardReceipts(raw, lines);
+  const attachmentName = str(raw.attachmentFileName ?? raw.attachment_file_name);
+  const attachmentType = str(raw.attachmentContentType ?? raw.attachment_content_type);
   const card: CardPurchase = {
     id: str(raw.id),
     projectId: str(raw.projectId ?? raw.project_id),
     description: str(raw.description),
     vendor: str(raw.vendor),
+    tax: num(raw.tax),
+    shipping: num(raw.shipping),
+    attachment: attachmentName ? { fileName: attachmentName, contentType: attachmentType || "application/octet-stream" } : null,
     amount: 0,
     lines,
     receipts,

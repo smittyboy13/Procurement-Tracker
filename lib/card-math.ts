@@ -5,8 +5,8 @@ export function cardSubtotal(card: Pick<CardPurchase, "lines">): number {
   return round2(card.lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0));
 }
 
-export function cardTotal(card: Pick<CardPurchase, "lines">): number {
-  return cardSubtotal(card);
+export function cardTotal(card: Pick<CardPurchase, "lines" | "tax" | "shipping">): number {
+  return round2(cardSubtotal(card) + card.tax + card.shipping);
 }
 
 export function receivedQtyForCardLine(card: Pick<CardPurchase, "receipts">, lineId: string): number {
