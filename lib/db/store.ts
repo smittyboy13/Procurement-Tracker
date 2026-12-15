@@ -31,7 +31,15 @@ export interface Store {
   deleteReceipt(projectId: string, id: string): Promise<boolean>;
 
   listCardPurchases(projectId: string): Promise<CardPurchase[]>;
-  createCardPurchase(projectId: string, input: NewCardPurchaseInput): Promise<CardPurchase>;
+  createCardPurchase(
+    projectId: string,
+    input: NewCardPurchaseInput,
+    attachment?: { fileName: string; contentType: string; data: Buffer },
+  ): Promise<CardPurchase>;
+  getCardPurchaseAttachment(
+    projectId: string,
+    cardId: string,
+  ): Promise<{ fileName: string; contentType: string; data: Buffer } | null>;
   deleteCardPurchase(projectId: string, id: string): Promise<boolean>;
 
   createCardReceipt(projectId: string, input: NewCardReceiptInput): Promise<CardReceipt>;

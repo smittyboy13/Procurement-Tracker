@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiRequest, errorMessage } from "@/lib/client-api";
 import { cardPurchaseStatus, cardLineStatus } from "@/lib/card-receipt-open";
-import { cardReceivedValue, cardTotal, receivedQtyForCardLine } from "@/lib/card-math";
+import { cardReceivedValue, cardSubtotal, cardTotal, receivedQtyForCardLine } from "@/lib/card-math";
 import { formatDate, formatMoney, formatQty } from "@/lib/money";
 import { type CardSortKey, sortCardPurchases } from "@/lib/sort-reports";
 import type { CardPurchase } from "@/lib/types";
@@ -80,6 +80,17 @@ export function CardPurchaseList({ projectId, purchases }: { projectId: string; 
                   {card.description} <span className="muted">&middot; {card.vendor || "—"}</span>
                 </h3>
                 <p className="muted small-text">Charged {formatDate(card.purchasedAt)}</p>
+                {card.attachment ? (
+                  <p className="small-text">
+                    <a
+                      className="link-button"
+                      href={`/api/projects/${projectId}/card-purchases/${card.id}/attachment`}
+                      download={card.attachment.fileName}
+                    >
+                      {card.attachment.fileName}
+                    </a>
+                  </p>
+                ) : null}
               </div>
               <div className="head-actions">
                 <span className={`badge ${status}`}>{STATUS_LABEL[status]}</span>
@@ -126,6 +137,18 @@ export function CardPurchaseList({ projectId, purchases }: { projectId: string; 
                 })}
               </tbody>
               <tfoot>
+                <tr>
+                  <td colSpan={4}>Subtotal</td>
+                  <td className="num">{formatMoney(cardSubtotal(card))}</td>
+                </tr>
+                <tr>
+                  <td colSpan={4}>Tax</td>
+                  <td className="num">{formatMoney(card.tax)}</td>
+                </tr>
+                <tr>
+                  <td colSpan={4}>Shipping</td>
+                  <td className="num">{formatMoney(card.shipping)}</td>
+                </tr>
                 <tr className="total-row">
                   <td colSpan={4}>Total</td>
                   <td className="num">{formatMoney(cardTotal(card))}</td>

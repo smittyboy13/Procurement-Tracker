@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type ChangeEvent, type FormEvent, useState } from "react";
 import { apiRequest, errorMessage } from "@/lib/client-api";
+import { CARD_ATTACHMENT_MAX_BYTES } from "@/lib/card-attachment";
 import { formatMoney, round2, todayIso } from "@/lib/money";
 
 type DraftLine = { key: number; description: string; quantity: string; unitPrice: string };
@@ -15,33 +16,68 @@ export function NewCardPurchaseForm({ projectId }: { projectId: string }) {
   const [description, setDescription] = useState("");
   const [vendor, setVendor] = useState("");
   const [purchasedAt, setPurchasedAt] = useState(todayIso());
+  const [tax, setTax] = useState("");
+  const [shipping, setShipping] = useState("");
+  const [attachment, setAttachment] = useState<File | null>(null);
   const [lines, setLines] = useState<DraftLine[]>(() => [blankLine()]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const total = round2(lines.reduce((s, l) => s + (Number(l.quantity) || 0) * (Number(l.unitPrice) || 0), 0));
+  const subtotal = round2(lines.reduce((s, l) => s + (Number(l.quantity) || 0) * (Number(l.unitPrice) || 0), 0));
+  const total = round2(subtotal + (Number(tax) || 0) + (Number(shipping) || 0));
 
   function updateLine(key: number, patch: Partial<DraftLine>) {
     setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  }
+
+  function onAttachment(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      setAttachment(null);
+      return;
+    }
+    if (file.size > CARD_ATTACHMENT_MAX_BYTES) {
+      setError("Attachment must be 10 MB or smaller");
+      setAttachment(null);
+      return;
+    }
+    setError(null);
+    setAttachment(file);
   }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
+    const payload = {
+      description,
+      vendor,
+      purchasedAt,
+      tax: Number(tax) || 0,
+      shipping: Number(shipping) || 0,
+      lines: lines.map((l) => ({
+        description: l.description,
+        quantity: Number(l.quantity),
+        unitPrice: Number(l.unitPrice) || 0,
+      })),
+    };
     try {
-      await apiRequest("POST", `/api/projects/${projectId}/card-purchases`, {
-        description,
-        vendor,
-        purchasedAt,
-        lines: lines.map((l) => ({
-          description: l.description,
-          quantity: Number(l.quantity),
-          unitPrice: Number(l.unitPrice) || 0,
-        })),
-      });
+      if (attachment) {
+        const body = new FormData();
+        body.append("payload", JSON.stringify(payload));
+        body.append("attachment", attachment);
+        const response = await fetch(`/api/projects/${projectId}/card-purchases`, { method: "POST", body });
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        if (!response.ok) throw new Error(data.error ?? `Request failed (${response.status})`);
+      } else {
+        await apiRequest("POST", `/api/projects/${projectId}/card-purchases`, payload);
+      }
       setDescription("");
       setVendor("");
+      setTax("");
+      setShipping("");
+      setAttachment(null);
       setLines([blankLine()]);
       router.refresh();
     } catch (e) {
@@ -104,7 +140,11 @@ export function NewCardPurchaseForm({ projectId }: { projectId: string }) {
               required
             />
             {lines.length > 1 ? (
-              <button type="button" className="button secondary small" onClick={() => setLines((p) => p.filter((l) => l.key !== line.key))}>
+              <button
+                type="button"
+                className="button secondary small"
+                onClick={() => setLines((p) => p.filter((l) => l.key !== line.key))}
+              >
                 Remove
               </button>
             ) : null}
@@ -115,8 +155,35 @@ export function NewCardPurchaseForm({ projectId }: { projectId: string }) {
         </button>
       </fieldset>
 
+      <div className="grid-2">
+        <label>
+          Tax ($)
+          <input type="number" min="0" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} placeholder="0.00" />
+        </label>
+        <label>
+          Shipping ($)
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            value={shipping}
+            onChange={(e) => setShipping(e.target.value)}
+            placeholder="0.00"
+          />
+        </label>
+      </div>
+
+      <label>
+        Attachment
+        <input type="file" accept="image/*,application/pdf,.pdf" onChange={onAttachment} />
+        <span className="muted small-text">
+          {attachment ? attachment.name : "Optional receipt image or PDF (max 10 MB)"}
+        </span>
+      </label>
+
       <p className="preview" aria-live="polite">
         Total: <strong>{formatMoney(total)}</strong>
+        <span className="muted"> (subtotal {formatMoney(subtotal)})</span>
       </p>
 
       {error ? <p className="error">{error}</p> : null}

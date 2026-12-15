@@ -53,6 +53,8 @@ export const newCardPurchaseSchema = z.object({
   description: z.string().trim().min(1, "Description is required").max(500),
   vendor: z.string().trim().max(200).optional().default(""),
   purchasedAt: optionalDate,
+  tax: money.optional().default(0),
+  shipping: money.optional().default(0),
   lines: z.array(poLineSchema).min(1, "Add at least one line").max(100),
 });
 

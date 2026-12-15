@@ -49,12 +49,20 @@ export type CardReceipt = {
   createdAt: string;
 };
 
+export type CardAttachmentMeta = {
+  fileName: string;
+  contentType: string;
+};
+
 export type CardPurchase = {
   id: string;
   projectId: string;
   description: string;
   vendor: string;
-  /** Line total (sum of lines); kept for sorting and legacy rows. */
+  tax: number;
+  shipping: number;
+  attachment: CardAttachmentMeta | null;
+  /** Line subtotal + tax + shipping; kept for sorting and legacy rows. */
   amount: number;
   lines: PoLine[];
   receipts: CardReceipt[];
@@ -115,6 +123,8 @@ export type NewCardPurchaseInput = {
   description: string;
   vendor: string;
   purchasedAt: string;
+  tax: number;
+  shipping: number;
   lines: { description: string; quantity: number; unitPrice: number }[];
 };
 
