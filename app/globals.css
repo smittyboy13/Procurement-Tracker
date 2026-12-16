@@ -502,12 +502,12 @@ legend {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 .po-legend-swatch.placed {
-  background: #fff7e0;
-  border-color: #e3c36a;
+  background: #ecd48a;
+  border-color: #9a6b12;
 }
 .po-legend-swatch.partial {
-  background: #e8f0ff;
-  border-color: #9db8f2;
+  background: #a8c4f5;
+  border-color: #3d5fae;
 }
 .po-legend-swatch.received {
   background: #a8d9b8;
@@ -517,49 +517,76 @@ legend {
   border-width: 2px;
 }
 .po-card--placed {
-  border-color: #d4a843;
-  background-color: #fff7e0;
+  --status-fg: #5c3d00;
+  --status-fg-muted: #7a5208;
+  --status-bg: #ecd48a;
+  --status-border: #9a6b12;
+  --status-tint: 154, 107, 18;
+  --status-hover: #452c00;
+  border-color: var(--status-border);
+  background-color: var(--status-bg);
+  color: var(--status-fg);
 }
 .po-card--partial {
-  border-color: #6b94e8;
-  background-color: #e8f0ff;
+  --status-fg: #1a3366;
+  --status-fg-muted: #2d4a85;
+  --status-bg: #a8c4f5;
+  --status-border: #3d5fae;
+  --status-tint: 61, 95, 174;
+  --status-hover: #122548;
+  border-color: var(--status-border);
+  background-color: var(--status-bg);
+  color: var(--status-fg);
 }
 .po-card--received {
-  --received-fg: #14532d;
-  --received-fg-muted: #2d6a45;
-  --received-bg: #a8d9b8;
-  --received-border: #2e7d4a;
-  border-color: var(--received-border);
-  background-color: var(--received-bg);
-  color: var(--received-fg);
+  --status-fg: #14532d;
+  --status-fg-muted: #2d6a45;
+  --status-bg: #a8d9b8;
+  --status-border: #2e7d4a;
+  --status-tint: 20, 83, 45;
+  --status-hover: #0d4224;
+  border-color: var(--status-border);
+  background-color: var(--status-bg);
+  color: var(--status-fg);
 }
+.po-card--placed .muted,
+.po-card--partial .muted,
 .po-card--received .muted,
-.po-card--received .small-text.muted {
-  color: var(--received-fg-muted);
+.po-card--placed .small-text.muted,
+.po-card--partial .small-text.muted,
+.po-card--received .small-text.muted,
+.po-card--placed .po-notes,
+.po-card--partial .po-notes,
+.po-card--received .po-notes {
+  color: var(--status-fg-muted);
 }
+.po-card--placed h3,
+.po-card--partial h3,
 .po-card--received h3,
-.po-card--received h3 a {
-  color: var(--received-fg);
-}
-.po-card--received h3 a:hover {
-  color: #0d4224;
-}
+.po-card--placed h3 a,
+.po-card--partial h3 a,
+.po-card--received h3 a,
+.po-card--placed .link-button,
+.po-card--partial .link-button,
 .po-card--received .link-button {
-  color: var(--received-fg);
+  color: var(--status-fg);
 }
-.po-card--placed .receipt-list {
-  background: rgba(255, 255, 255, 0.45);
+.po-card--placed h3 a:hover,
+.po-card--partial h3 a:hover,
+.po-card--received h3 a:hover {
+  color: var(--status-hover);
 }
-.po-card--partial .receipt-list {
-  background: rgba(255, 255, 255, 0.5);
-}
+.po-card--placed .receipt-list,
+.po-card--partial .receipt-list,
 .po-card--received .receipt-list {
-  background: rgba(20, 83, 45, 0.12);
-  border-color: var(--received-border);
-  color: var(--received-fg);
+  background: rgba(var(--status-tint), 0.12);
+  border-color: var(--status-border);
+  color: var(--status-fg);
 }
+.po-card--placed .receipt-list .muted,
+.po-card--partial .receipt-list .muted,
 .po-card--received .receipt-list .muted {
-  color: var(--received-fg-muted);
+  color: var(--status-fg-muted);
 }
 .po-notes {
   margin: 0 0 0.5rem;
@@ -584,27 +611,31 @@ legend {
 .po-lines-table .num {
   white-space: normal;
 }
-.po-lines-table tr.line-placed td {
-  background: rgba(255, 255, 255, 0.35);
+.po-card--placed .po-lines-table tr.line-placed td {
+  background: rgba(var(--status-tint), 0.1);
+  color: var(--status-fg);
 }
-.po-lines-table tr.line-partial td {
-  background: rgba(255, 255, 255, 0.4);
+.po-card--partial .po-lines-table tr.line-partial td {
+  background: rgba(var(--status-tint), 0.1);
+  color: var(--status-fg);
 }
-.po-lines-table tr.line-received td {
-  background: rgba(20, 83, 45, 0.1);
-  color: var(--received-fg, #14532d);
+.po-card--received .po-lines-table tr.line-received td {
+  background: rgba(var(--status-tint), 0.1);
+  color: var(--status-fg);
 }
 .po-card--placed .po-lines-table thead th,
-.po-card--partial .po-lines-table thead th {
-  background: rgba(255, 255, 255, 0.25);
-}
+.po-card--partial .po-lines-table thead th,
 .po-card--received .po-lines-table thead th {
-  background: rgba(20, 83, 45, 0.14);
-  color: var(--received-fg);
+  background: rgba(var(--status-tint), 0.14);
+  color: var(--status-fg);
 }
+.po-card--placed .po-lines-table td,
+.po-card--partial .po-lines-table td,
 .po-card--received .po-lines-table td,
+.po-card--placed .po-lines-table tfoot td,
+.po-card--partial .po-lines-table tfoot td,
 .po-card--received .po-lines-table tfoot td {
-  color: var(--received-fg);
+  color: var(--status-fg);
 }
 .po-lines-table tfoot td {
   border-bottom: none;
@@ -629,24 +660,26 @@ legend {
   border: 1px solid;
 }
 .badge.placed {
-  color: var(--warn);
-  background: #fff7e0;
-  border-color: #e3c36a;
+  color: #5c3d00;
+  background: #ecd48a;
+  border-color: #9a6b12;
 }
 .badge.partial {
-  color: var(--accent);
-  background: #e8f0ff;
-  border-color: #9db8f2;
+  color: #1a3366;
+  background: #a8c4f5;
+  border-color: #3d5fae;
 }
 .badge.received {
   color: #14532d;
   background: #a8d9b8;
   border-color: #2e7d4a;
 }
+.po-card--placed .badge.placed,
+.po-card--partial .badge.partial,
 .po-card--received .badge.received {
-  color: var(--received-fg);
-  background: rgba(20, 83, 45, 0.15);
-  border-color: var(--received-border);
+  color: var(--status-fg);
+  background: rgba(var(--status-tint), 0.15);
+  border-color: var(--status-border);
 }
 
 .receipt-list {
