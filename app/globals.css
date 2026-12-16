@@ -510,8 +510,8 @@ legend {
   border-color: #9db8f2;
 }
 .po-legend-swatch.received {
-  background: #e4f6e8;
-  border-color: #8ccf9f;
+  background: #a8d9b8;
+  border-color: #2e7d4a;
 }
 .po-card.card {
   border-width: 2px;
@@ -525,8 +525,27 @@ legend {
   background-color: #e8f0ff;
 }
 .po-card--received {
-  border-color: #5cb87a;
-  background-color: #e4f6e8;
+  --received-fg: #14532d;
+  --received-fg-muted: #2d6a45;
+  --received-bg: #a8d9b8;
+  --received-border: #2e7d4a;
+  border-color: var(--received-border);
+  background-color: var(--received-bg);
+  color: var(--received-fg);
+}
+.po-card--received .muted,
+.po-card--received .small-text.muted {
+  color: var(--received-fg-muted);
+}
+.po-card--received h3,
+.po-card--received h3 a {
+  color: var(--received-fg);
+}
+.po-card--received h3 a:hover {
+  color: #0d4224;
+}
+.po-card--received .link-button {
+  color: var(--received-fg);
 }
 .po-card--placed .receipt-list {
   background: rgba(255, 255, 255, 0.45);
@@ -535,7 +554,12 @@ legend {
   background: rgba(255, 255, 255, 0.5);
 }
 .po-card--received .receipt-list {
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(20, 83, 45, 0.12);
+  border-color: var(--received-border);
+  color: var(--received-fg);
+}
+.po-card--received .receipt-list .muted {
+  color: var(--received-fg-muted);
 }
 .po-notes {
   margin: 0 0 0.5rem;
@@ -567,12 +591,20 @@ legend {
   background: rgba(255, 255, 255, 0.4);
 }
 .po-lines-table tr.line-received td {
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(20, 83, 45, 0.1);
+  color: var(--received-fg, #14532d);
 }
 .po-card--placed .po-lines-table thead th,
-.po-card--partial .po-lines-table thead th,
-.po-card--received .po-lines-table thead th {
+.po-card--partial .po-lines-table thead th {
   background: rgba(255, 255, 255, 0.25);
+}
+.po-card--received .po-lines-table thead th {
+  background: rgba(20, 83, 45, 0.14);
+  color: var(--received-fg);
+}
+.po-card--received .po-lines-table td,
+.po-card--received .po-lines-table tfoot td {
+  color: var(--received-fg);
 }
 .po-lines-table tfoot td {
   border-bottom: none;
@@ -607,9 +639,14 @@ legend {
   border-color: #9db8f2;
 }
 .badge.received {
-  color: var(--success);
-  background: #e4f6e8;
-  border-color: #8ccf9f;
+  color: #14532d;
+  background: #a8d9b8;
+  border-color: #2e7d4a;
+}
+.po-card--received .badge.received {
+  color: var(--received-fg);
+  background: rgba(20, 83, 45, 0.15);
+  border-color: var(--received-border);
 }
 
 .receipt-list {
