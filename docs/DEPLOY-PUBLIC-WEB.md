@@ -2,15 +2,40 @@
 
 GitHub stores the code only. To get a **live URL anyone can open** (with a shared password, no Grok/Cursor account), deploy from this repo to **Vercel** or **Railway** and set the env vars below.
 
-## Fastest: Vercel + Neon (free tiers)
+## Vercel + Postgres (recommended)
 
-1. Create a Postgres database at [Neon](https://neon.tech) (or Supabase). Copy the connection string.
-2. Open Vercel **New Project** → Import **smittyboy13/Procurement-Tracker** (or your fork).
-3. **Environment variables** (Production):
-   - `DATABASE_URL` = your Postgres URL
-   - `SHARE_ACCESS_PASSWORD` = a strong passphrase you will give to outsiders
-4. Deploy. Vercel runs `npm run build` (migrations run when `DATABASE_URL` is set).
-5. Share with outsiders: `https://<your-project>.vercel.app/share` and the password (separate message).
+### 1. Database (Neon or Vercel Postgres)
+
+**Neon (free):**
+
+1. [neon.tech](https://neon.tech) → New project.
+2. Copy the **Pooled** connection string (`postgresql://…?sslmode=require`). Serverless needs the pooler, not the direct host.
+
+**Or Vercel Postgres:**
+
+1. In the Vercel project → **Storage** → Create **Postgres**.
+2. Vercel injects `POSTGRES_URL` (or similar). Add a project env var **`DATABASE_URL`** set to that same URL so this app’s build and runtime see it.
+
+### 2. Import the GitHub repo
+
+1. [vercel.com/new](https://vercel.com/new) → **Import Git Repository** → `smittyboy13/Procurement-Tracker`.
+2. Framework preset: **Next.js** (auto). Build command: **`npm run build`** (default). Install: **`npm install`**.
+3. **Environment variables** — add for **Production** (and Preview if you want):
+   | Name | Value |
+   | --- | --- |
+   | `DATABASE_URL` | Postgres URL from step 1 |
+   | `SHARE_ACCESS_PASSWORD` | Strong passphrase for outsiders (you choose; not stored in GitHub) |
+4. **Deploy**.
+
+Build runs SQL migrations from `migrations/` when `DATABASE_URL` is set.
+
+### 3. Test and share
+
+1. Open `https://<your-project>.vercel.app/share` and enter `SHARE_ACCESS_PASSWORD`.
+2. Create a test project; confirm PO/card flows work.
+3. Give outsiders **`/share`** on that Vercel URL and the password (send the password separately).
+
+Do **not** send the Grok Build URL if they lack Sphere Studios Grok access.
 
 They use **/share** once per browser; then they see the full tracker.
 
