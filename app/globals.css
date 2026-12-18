@@ -141,6 +141,15 @@ h3 {
   align-items: center;
   flex-wrap: wrap;
 }
+.share-gate-wrap {
+  max-width: 28rem;
+  margin: 2rem auto;
+}
+.share-gate h1 {
+  margin-top: 0;
+  font-size: 1.35rem;
+}
+
 .transaction-attachment {
   margin-top: 0.35rem;
   display: flex;
