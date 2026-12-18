@@ -50,6 +50,7 @@ npm run dev:clean
 - `OPENAI_API_KEY` - optional, used to parse attached PO PDFs. Without it a simple text matcher fills what it can.
 - `OPENAI_MODEL` - optional, defaults to `gpt-4o-mini`.
 - `STORE_PATH` - optional, alternate path for the JSON file store.
+- `SHARE_ACCESS_PASSWORD` - optional, enables **shared-password access** when the app is **not** hosted on Grok Build (`CURSOR_APP_ID` unset). See [docs/SHARING-OUTSIDERS.md](docs/SHARING-OUTSIDERS.md).
 
 ## API
 
