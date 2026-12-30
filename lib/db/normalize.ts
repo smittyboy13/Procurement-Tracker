@@ -40,6 +40,7 @@ export function normalizeProject(raw: Record<string, unknown>): Project {
     id: str(raw.id),
     name: str(raw.name),
     budget: num(raw.budget),
+    materialsTax: num(raw.materialsTax ?? raw.materials_tax),
     laborBudget: num(raw.laborBudget ?? raw.labor_budget),
     createdAt: isoTimestamp(raw.createdAt ?? raw.created_at),
   };

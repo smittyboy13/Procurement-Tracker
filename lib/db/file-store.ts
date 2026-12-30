@@ -112,6 +112,7 @@ export const fileStore: Store = {
         id: randomUUID(),
         name: input.name,
         budget: input.budget,
+        materialsTax: input.materialsTax,
         laborBudget: input.laborBudget,
         createdAt: new Date().toISOString(),
       };
@@ -125,6 +126,7 @@ export const fileStore: Store = {
       if (!raw) return null;
       if (patch.name !== undefined) raw.name = patch.name;
       if (patch.budget !== undefined) raw.budget = patch.budget;
+      if (patch.materialsTax !== undefined) raw.materialsTax = patch.materialsTax;
       if (patch.laborBudget !== undefined) raw.laborBudget = patch.laborBudget;
       return normalizeProject(raw);
     }),

@@ -1,7 +1,10 @@
 export type Project = {
   id: string;
   name: string;
+  /** Hardware / materials budget (before tax allowance). */
   budget: number;
+  /** Tax allowance added to materials budget for totals and remaining. */
+  materialsTax: number;
   laborBudget: number;
   createdAt: string;
 };
@@ -86,6 +89,8 @@ export type LaborEntry = {
 export type ProjectSummary = {
   project: Project;
   budget: number;
+  materialsTax: number;
+  materialsBudgetTotal: number;
   poCount: number;
   poTotal: number;
   cardTotal: number;
@@ -98,7 +103,7 @@ export type ProjectSummary = {
   laborRemaining: number;
 };
 
-export type NewProjectInput = { name: string; budget: number; laborBudget: number };
+export type NewProjectInput = { name: string; budget: number; materialsTax: number; laborBudget: number };
 export type UpdateProjectInput = Partial<NewProjectInput>;
 
 export type NewPoInput = {

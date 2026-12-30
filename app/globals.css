@@ -465,6 +465,10 @@ legend {
   flex: 1 1 200px;
   margin: 0;
 }
+.budget-adjust-form .budget-total-preview {
+  flex: 1 1 100%;
+  margin: 0;
+}
 .budget-adjust-form .error,
 .budget-adjust-form .success {
   flex: 1 1 100%;

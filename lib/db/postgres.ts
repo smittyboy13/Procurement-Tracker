@@ -161,8 +161,8 @@ export const postgresStore: Store = {
 
   async createProject(input) {
     const rows = await q(
-      "insert into projects (id, name, budget, labor_budget) values ($1, $2, $3, $4) returning *",
-      [randomUUID(), input.name, input.budget, input.laborBudget],
+      "insert into projects (id, name, budget, materials_tax, labor_budget) values ($1, $2, $3, $4, $5) returning *",
+      [randomUUID(), input.name, input.budget, input.materialsTax, input.laborBudget],
     );
     return normalizeProject(rows[0]);
   },
@@ -172,9 +172,10 @@ export const postgresStore: Store = {
       `update projects set
          name = coalesce($2, name),
          budget = coalesce($3, budget),
-         labor_budget = coalesce($4, labor_budget)
+         materials_tax = coalesce($4, materials_tax),
+         labor_budget = coalesce($5, labor_budget)
        where id = $1 returning *`,
-      [id, patch.name ?? null, patch.budget ?? null, patch.laborBudget ?? null],
+      [id, patch.name ?? null, patch.budget ?? null, patch.materialsTax ?? null, patch.laborBudget ?? null],
     );
     return rows[0] ? normalizeProject(rows[0]) : null;
   },

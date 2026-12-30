@@ -1,4 +1,5 @@
 import { cardReceivedValue, cardTotal } from "../card-math";
+import { materialsBudgetTotal } from "../materials-budget";
 import { round2 } from "../money";
 import { poReceivedValue, poTotal } from "../po-math";
 import type {
@@ -22,15 +23,18 @@ export function buildProjectSummary(
   const receivedValue = round2(pos.reduce((sum, po) => sum + poReceivedValue(po), 0) + cardReceived);
   const laborSpent = round2(labor.reduce((sum, e) => sum + e.amount, 0));
   const laborHours = round2(labor.reduce((sum, e) => sum + e.hours, 0));
+  const totalBudget = materialsBudgetTotal(project);
   return {
     project,
     budget: project.budget,
+    materialsTax: project.materialsTax,
+    materialsBudgetTotal: totalBudget,
     poCount: pos.length,
     poTotal: poTotalValue,
     cardTotal: cardPlaced,
     committed,
     receivedValue,
-    remaining: round2(project.budget - committed),
+    remaining: round2(totalBudget - committed),
     laborBudget: project.laborBudget,
     laborHours,
     laborSpent,

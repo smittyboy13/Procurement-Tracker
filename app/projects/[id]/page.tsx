@@ -26,7 +26,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <ProjectHeader id={id} name={summary.project.name} active="po" />
       <section className="card">
         <ProjectBudgetSummary summary={summary} laborHref={`/projects/${id}/labor`} />
-        <MaterialsBudgetForm projectId={id} budget={summary.budget} />
+        <MaterialsBudgetForm projectId={id} budget={summary.budget} materialsTax={summary.materialsTax} />
       </section>
 
       <div className="purchase-columns">
