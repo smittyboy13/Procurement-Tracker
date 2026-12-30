@@ -28,23 +28,37 @@ export function ProjectBudgetSummary({ summary, laborHref }: Props) {
       </div>
       <div className="grid-3 stats">
         <div className="stat">
-          <span className="stat-label">Placed (POs + card)</span>
-          <span className="stat-value">{formatMoney(summary.committed)}</span>
+          <span className="stat-label">Hardware placed</span>
+          <span className="stat-value">{formatMoney(summary.hardwareCommitted)}</span>
         </div>
         <div className="stat">
-          <span className="stat-label">Received</span>
+          <span className="stat-label">Tax placed (PO + card)</span>
+          <span className="stat-value">{formatMoney(summary.taxCommitted)}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-label">Line items received</span>
           <span className="stat-value">{formatMoney(summary.receivedValue)}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-label">Materials remaining</span>
-          <span className={`stat-value${summary.remaining < 0 ? " negative" : ""}`}>{formatMoney(summary.remaining)}</span>
         </div>
       </div>
       <BudgetBar
-        budget={summary.materialsBudgetTotal}
-        committed={summary.committed}
+        label="Hardware"
+        budget={summary.budget}
+        committed={summary.hardwareCommitted}
         received={summary.receivedValue}
+        ariaLabel="Hardware budget used"
       />
+      <BudgetBar
+        label="Tax"
+        budget={summary.materialsTax}
+        committed={summary.taxCommitted}
+        progressClassName="tax"
+        ariaLabel="Materials tax budget used"
+        showReceived={false}
+      />
+      <p className="budget-total-line muted">
+        Total placed {formatMoney(summary.committed)} · Materials remaining{" "}
+        <span className={summary.remaining < 0 ? "negative" : undefined}>{formatMoney(summary.remaining)}</span>
+      </p>
 
       <div className="grid-3 stats">
         <div className="stat">

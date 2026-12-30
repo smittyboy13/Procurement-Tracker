@@ -9,8 +9,16 @@ export function poSubtotal(po: Pick<PurchaseOrder, "lines">): number {
   return linesSubtotal(po.lines);
 }
 
+export function poHardwarePlaced(po: Pick<PurchaseOrder, "lines" | "shipping">): number {
+  return round2(poSubtotal(po) + po.shipping);
+}
+
+export function poTaxPlaced(po: Pick<PurchaseOrder, "tax">): number {
+  return round2(po.tax);
+}
+
 export function poTotal(po: Pick<PurchaseOrder, "lines" | "tax" | "shipping">): number {
-  return round2(poSubtotal(po) + po.tax + po.shipping);
+  return round2(poHardwarePlaced(po) + poTaxPlaced(po));
 }
 
 export function receivedQtyForLine(po: Pick<PurchaseOrder, "receipts">, lineId: string): number {
