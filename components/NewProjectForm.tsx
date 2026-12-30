@@ -8,6 +8,7 @@ export function NewProjectForm() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [budget, setBudget] = useState("");
+  const [materialsTax, setMaterialsTax] = useState("");
   const [laborBudget, setLaborBudget] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -20,10 +21,12 @@ export function NewProjectForm() {
       await apiRequest("POST", "/api/projects", {
         name,
         budget: budget === "" ? 0 : Number(budget),
+        materialsTax: materialsTax === "" ? 0 : Number(materialsTax),
         laborBudget: laborBudget === "" ? 0 : Number(laborBudget),
       });
       setName("");
       setBudget("");
+      setMaterialsTax("");
       setLaborBudget("");
       router.refresh();
     } catch (e) {
@@ -36,18 +39,24 @@ export function NewProjectForm() {
   return (
     <form className="card form-card" onSubmit={onSubmit}>
       <h2>New project</h2>
-      <div className="grid-3">
+      <div className="grid-2">
         <label>
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Kitchen remodel" required />
         </label>
         <label>
-          Materials budget ($)
+          Labor budget ($)
+          <input type="number" min="0" step="0.01" value={laborBudget} onChange={(e) => setLaborBudget(e.target.value)} placeholder="0.00" />
+        </label>
+      </div>
+      <div className="grid-2">
+        <label>
+          Hardware budget ($)
           <input type="number" min="0" step="0.01" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="0.00" />
         </label>
         <label>
-          Labor budget ($)
-          <input type="number" min="0" step="0.01" value={laborBudget} onChange={(e) => setLaborBudget(e.target.value)} placeholder="0.00" />
+          Materials tax budget ($)
+          <input type="number" min="0" step="0.01" value={materialsTax} onChange={(e) => setMaterialsTax(e.target.value)} placeholder="0.00" />
         </label>
       </div>
       {error ? <p className="error">{error}</p> : null}

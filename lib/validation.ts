@@ -12,6 +12,7 @@ const optionalDate = z
 export const newProjectSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(200),
   budget: money.default(0),
+  materialsTax: money.default(0),
   laborBudget: money.default(0),
 });
 
@@ -19,6 +20,7 @@ export const updateProjectSchema = z
   .object({
     name: z.string().trim().min(1).max(200),
     budget: money,
+    materialsTax: money,
     laborBudget: money,
   })
   .partial()

@@ -14,9 +14,19 @@ export function ProjectBudgetSummary({ summary, laborHref }: Props) {
     <div className="budget-summary">
       <div className="grid-3 stats">
         <div className="stat">
-          <span className="stat-label">Materials budget</span>
+          <span className="stat-label">Hardware budget</span>
           <span className="stat-value">{formatMoney(summary.budget)}</span>
         </div>
+        <div className="stat">
+          <span className="stat-label">Materials tax</span>
+          <span className="stat-value">{formatMoney(summary.materialsTax)}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-label">Total materials budget</span>
+          <span className="stat-value">{formatMoney(summary.materialsBudgetTotal)}</span>
+        </div>
+      </div>
+      <div className="grid-3 stats">
         <div className="stat">
           <span className="stat-label">Placed (POs + card)</span>
           <span className="stat-value">{formatMoney(summary.committed)}</span>
@@ -25,8 +35,16 @@ export function ProjectBudgetSummary({ summary, laborHref }: Props) {
           <span className="stat-label">Received</span>
           <span className="stat-value">{formatMoney(summary.receivedValue)}</span>
         </div>
+        <div className="stat">
+          <span className="stat-label">Materials remaining</span>
+          <span className={`stat-value${summary.remaining < 0 ? " negative" : ""}`}>{formatMoney(summary.remaining)}</span>
+        </div>
       </div>
-      <BudgetBar budget={summary.budget} committed={summary.committed} received={summary.receivedValue} />
+      <BudgetBar
+        budget={summary.materialsBudgetTotal}
+        committed={summary.committed}
+        received={summary.receivedValue}
+      />
 
       <div className="grid-3 stats">
         <div className="stat">
