@@ -394,6 +394,17 @@ legend {
 .progress.labor.over .progress-placed {
   background: var(--danger);
 }
+.progress.tax .progress-placed {
+  background: #7eb8a8;
+}
+.progress.tax.over .progress-placed {
+  background: var(--danger);
+}
+.budget-total-line {
+  margin: 0.35rem 0 0.85rem;
+  font-size: 0.85rem;
+  text-align: right;
+}
 
 .data-table,
 .po-lines-table {

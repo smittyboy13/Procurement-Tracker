@@ -95,6 +95,10 @@ export type ProjectSummary = {
   poTotal: number;
   cardTotal: number;
   committed: number;
+  hardwareCommitted: number;
+  taxCommitted: number;
+  hardwareRemaining: number;
+  taxRemaining: number;
   receivedValue: number;
   remaining: number;
   laborBudget: number;
