@@ -534,6 +534,17 @@ legend {
   margin: 0;
   color: var(--text);
 }
+.labor-code-field select {
+  font-weight: 600;
+}
+.field-hint {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .labor-entry-code {
   font-family: var(--mono, ui-monospace, monospace);
   font-weight: 800;
