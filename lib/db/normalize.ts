@@ -181,6 +181,7 @@ export function normalizeLaborEntry(raw: Record<string, unknown>): LaborEntry {
     projectId: str(raw.projectId ?? raw.project_id),
     workedOn: isoDate(raw.workedOn ?? raw.worked_on),
     worker: str(raw.worker),
+    laborCode: str(raw.laborCode ?? raw.labor_code).toUpperCase(),
     description: str(raw.description),
     hours,
     hourlyRate,

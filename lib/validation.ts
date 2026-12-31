@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LABOR_CODE_VALUES } from "./labor-codes";
 
 const money = z.coerce.number().finite().min(0);
 const optionalDate = z
@@ -71,6 +72,7 @@ export const newCardReceiptSchema = z.object({
 export const newLaborEntrySchema = z.object({
   workedOn: optionalDate,
   worker: z.string().trim().max(200).optional().default(""),
+  laborCode: z.enum(LABOR_CODE_VALUES, { required_error: "Labor code is required" }),
   description: z.string().trim().max(500).optional().default(""),
   hours: z.coerce.number().finite().positive("Hours must be greater than 0").max(10000),
   hourlyRate: money,

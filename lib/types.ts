@@ -79,6 +79,7 @@ export type LaborEntry = {
   projectId: string;
   workedOn: string;
   worker: string;
+  laborCode: string;
   description: string;
   hours: number;
   hourlyRate: number;
@@ -149,6 +150,7 @@ export type NewCardReceiptInput = {
 export type NewLaborEntryInput = {
   workedOn: string;
   worker: string;
+  laborCode: string;
   description: string;
   hours: number;
   hourlyRate: number;
