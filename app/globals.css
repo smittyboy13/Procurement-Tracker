@@ -517,6 +517,32 @@ legend {
   align-items: center;
   gap: 0.55rem;
 }
+.labor-codes-key-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.45rem 1.25rem;
+  margin: 0;
+}
+.labor-codes-key-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.labor-codes-key-row dd {
+  margin: 0;
+  color: var(--text);
+}
+.labor-codes-key-code {
+  margin: 0;
+  min-width: 3.25rem;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+}
+
 .po-legend-swatch {
   width: 1.35rem;
   height: 1.35rem;
