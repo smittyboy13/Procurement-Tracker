@@ -47,6 +47,25 @@ export function NewLaborEntryForm({ projectId }: { projectId: string }) {
   return (
     <form className="card form-card" onSubmit={onSubmit}>
       <h2>Log labor</h2>
+      <label className="labor-code-field">
+        Labor code
+        <select
+          value={laborCode}
+          onChange={(e) => setLaborCode(e.target.value)}
+          required
+          aria-describedby="labor-code-hint"
+        >
+          <option value="">Select code…</option>
+          {LABOR_CODES.map((item) => (
+            <option key={item.code} value={item.code}>
+              {item.code} — {item.label}
+            </option>
+          ))}
+        </select>
+        <span id="labor-code-hint" className="field-hint">
+          Use the RHPS codes shown in the key above.
+        </span>
+      </label>
       <div className="grid-2">
         <label>
           Date
@@ -55,17 +74,6 @@ export function NewLaborEntryForm({ projectId }: { projectId: string }) {
         <label>
           Worker
           <input value={worker} onChange={(e) => setWorker(e.target.value)} placeholder="Name or crew" />
-        </label>
-        <label>
-          Labor code
-          <select value={laborCode} onChange={(e) => setLaborCode(e.target.value)} required>
-            <option value="">Select code…</option>
-            {LABOR_CODES.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.code} — {item.label}
-              </option>
-            ))}
-          </select>
         </label>
       </div>
       <label>
