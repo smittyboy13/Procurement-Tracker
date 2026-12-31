@@ -534,6 +534,13 @@ legend {
   margin: 0;
   color: var(--text);
 }
+.labor-entry-code {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
 .labor-codes-key-code {
   margin: 0;
   min-width: 4rem;

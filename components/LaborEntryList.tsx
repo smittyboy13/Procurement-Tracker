@@ -35,6 +35,7 @@ export function LaborEntryList({ projectId, entries }: { projectId: string; entr
           <tr>
             <th>Date</th>
             <th>Worker</th>
+            <th>Code</th>
             <th>Description</th>
             <th className="num">Hours</th>
             <th className="num">Rate</th>
@@ -47,6 +48,7 @@ export function LaborEntryList({ projectId, entries }: { projectId: string; entr
             <tr key={e.id}>
               <td>{formatDate(e.workedOn)}</td>
               <td>{e.worker || "-"}</td>
+              <td className="labor-entry-code">{e.laborCode || "—"}</td>
               <td>{e.description || "-"}</td>
               <td className="num">{formatHours(e.hours)}</td>
               <td className="num">{formatMoney(e.hourlyRate)}/h</td>
@@ -61,7 +63,7 @@ export function LaborEntryList({ projectId, entries }: { projectId: string; entr
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={3}>Total</td>
+            <td colSpan={4}>Total</td>
             <td className="num">{formatHours(totalHours)}</td>
             <td />
             <td className="num">{formatMoney(totalAmount)}</td>

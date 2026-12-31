@@ -437,13 +437,14 @@ export const postgresStore: Store = {
     const project = await q("select id from projects where id = $1", [projectId]);
     if (!project[0]) throw new StoreError("Project not found", 404);
     const rows = await q(
-      `insert into labor_entries (id, project_id, worked_on, worker, description, hours, hourly_rate, amount)
-       values ($1, $2, $3, $4, $5, $6, $7, $8) returning *`,
+      `insert into labor_entries (id, project_id, worked_on, worker, labor_code, description, hours, hourly_rate, amount)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning *`,
       [
         randomUUID(),
         projectId,
         input.workedOn || todayIso(),
         input.worker,
+        input.laborCode,
         input.description,
         input.hours,
         input.hourlyRate,

@@ -1,0 +1,1 @@
+alter table labor_entries add column if not exists labor_code text not null default '';

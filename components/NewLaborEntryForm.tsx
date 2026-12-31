@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { apiRequest, errorMessage } from "@/lib/client-api";
+import { LABOR_CODES } from "@/lib/labor-codes";
 import { formatMoney, round2, todayIso } from "@/lib/money";
 
 export function NewLaborEntryForm({ projectId }: { projectId: string }) {
   const router = useRouter();
   const [workedOn, setWorkedOn] = useState(todayIso());
   const [worker, setWorker] = useState("");
+  const [laborCode, setLaborCode] = useState("");
   const [description, setDescription] = useState("");
   const [hours, setHours] = useState("");
   const [hourlyRate, setHourlyRate] = useState("");
@@ -25,11 +27,13 @@ export function NewLaborEntryForm({ projectId }: { projectId: string }) {
       await apiRequest("POST", `/api/projects/${projectId}/labor`, {
         workedOn,
         worker,
+        laborCode,
         description,
         hours: Number(hours),
         hourlyRate: Number(hourlyRate) || 0,
       });
       setWorker("");
+      setLaborCode("");
       setDescription("");
       setHours("");
       router.refresh();
@@ -51,6 +55,17 @@ export function NewLaborEntryForm({ projectId }: { projectId: string }) {
         <label>
           Worker
           <input value={worker} onChange={(e) => setWorker(e.target.value)} placeholder="Name or crew" />
+        </label>
+        <label>
+          Labor code
+          <select value={laborCode} onChange={(e) => setLaborCode(e.target.value)} required>
+            <option value="">Select code…</option>
+            {LABOR_CODES.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.code} — {item.label}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
       <label>

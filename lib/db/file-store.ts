@@ -366,6 +366,7 @@ export const fileStore: Store = {
         projectId,
         workedOn: input.workedOn || todayIso(),
         worker: input.worker,
+        laborCode: input.laborCode,
         description: input.description,
         hours: input.hours,
         hourlyRate: input.hourlyRate,
