@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { LaborCodesKey } from "@/components/LaborCodesKey";
 import { LaborBudgetBar } from "@/components/LaborBudgetBar";
 import { LaborBudgetForm } from "@/components/LaborBudgetForm";
 import { LaborEntryList } from "@/components/LaborEntryList";
@@ -21,6 +22,7 @@ export default async function LaborPage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <ProjectHeader id={id} name={summary.project.name} active="labor" />
+      <LaborCodesKey />
       <section className="card">
         <div className="grid-3 stats">
           <div className="stat">
